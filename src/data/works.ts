@@ -1,6 +1,6 @@
 // 作品分区：书 / 影 / 音。
-// 每个分区下面再分「栏目」，栏目对应 src/content/works/<分区>/<栏目>/*.md。
-// 想加/改栏目名字、顺序、计数单位，改这里即可。
+// 这里的栏目全部是「我自己的创作」：想加/改栏目名字、顺序、计数单位，改这里即可。
+// 栏目对应 src/content/works/<分区>/<栏目>/*.md。
 export type WorkKind = { slug: string; name: string; desc: string; unit?: string };
 export type WorkCategory = { slug: string; name: string; unit: string; kinds: WorkKind[] };
 
@@ -19,19 +19,13 @@ export const WORK_CATEGORIES: WorkCategory[] = [
     slug: 'films',
     name: '影',
     unit: '部',
-    kinds: [
-      { slug: 'recommend', name: '推荐作品', desc: '看过并觉得值得一看的。' },
-      { slug: 'mine', name: '我的作品', desc: '自己拍的东西。' },
-    ],
+    kinds: [{ slug: 'mine', name: '我的作品', desc: '自己拍的东西。' }],
   },
   {
     slug: 'music',
     name: '音',
     unit: '张',
-    kinds: [
-      { slug: 'album', name: '推荐专辑', desc: '反复听的专辑。' },
-      { slug: 'creation', name: '我的创作', desc: '自己写、自己录的声音。', unit: '首' },
-    ],
+    kinds: [{ slug: 'creation', name: '我的创作', desc: '自己写、自己录的声音。' }],
   },
 ];
 

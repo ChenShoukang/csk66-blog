@@ -23,15 +23,15 @@ const kindEntries = (slug: string) => entries.filter((e) => e.id.split('/')[1] =
       <h1>{cat.name}<span style="color:var(--accent)">.</span></h1>
     </header>
 
-    <nav class="tabs mono" aria-label="栏目">
-      {
-        cat.kinds.map((k) => (
-          <a href={`#${k.slug}`}>
-            {k.name}
-          </a>
-        ))
-      }
-    </nav>
+    {
+      cat.kinds.length > 1 && (
+        <nav class="tabs mono" aria-label="栏目">
+          {cat.kinds.map((k) => (
+            <a href={`#${k.slug}`}>{k.name}</a>
+          ))}
+        </nav>
+      )
+    }
 
     {
       cat.kinds.map((kind) => {
