@@ -23,13 +23,23 @@ const works = defineCollection({
     tags: z.array(z.string()).default([]),
     cover: z.string().optional(),
     draft: z.boolean().default(false),
-    // 下面的可选字段按分类使用：作者/导演/音乐人、年份、评分（0-5）、外链、视频
+    // 下面的可选字段按分类使用：作者/导演/音乐人、年份、评分（0-5）、外链、视频、音频
     author: z.string().optional(),
     year: z.coerce.number().optional(),
     rating: z.coerce.number().min(0).max(5).optional(),
     link: z.string().optional(),
     video: z.string().optional(),
     poster: z.string().optional(),
+    audio: z.string().optional(),
+    tracks: z
+      .array(
+        z.object({
+          title: z.string(),
+          audio: z.string(),
+          duration: z.string().optional(),
+        }),
+      )
+      .default([]),
   }),
 });
 
