@@ -3,19 +3,44 @@ import Base from '../layouts/Base.astro';
 import Hero from '../components/Hero.astro';
 import PostCard from '../components/PostCard.astro';
 import { SITE } from '../config';
-import { getPosts } from '../utils';
+import { getPosts, formatDate } from '../utils';
+import { WORK_CATEGORIES, findCategory } from '../data/works';
+import { getCollection } from 'astro:content';
 
 const posts = (await getPosts()).slice(0, SITE.postsPerHome);
+
+const projects = (
+  await getCollection('projects', ({ data }) => import.meta.env.DEV || !data.draft)
+).sort((a, b) => (b.data.year ?? 0) - (a.data.year ?? 0));
+const projectPreviews = projects.slice(0, 3);
+
+const works = (
+  await getCollection('works', ({ data }) => import.meta.env.DEV || !data.draft)
+).sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+const workPreviews = works.slice(0, 4);
+
+const workMeta = (id: string) => {
+  const [category, kind] = id.split('/');
+  const cat = findCategory(category);
+  const k = cat?.kinds.find((item) => item.slug === kind);
+  return {
+    categoryName: cat?.name ?? category,
+    kindName: k?.name ?? kind,
+  };
+};
+
+const shelfCounts = WORK_CATEGORIES.map((cat) => ({
+  ...cat,
+  count: works.filter((e) => e.id.split('/')[0] === cat.slug).length,
+}));
 ---
 
 <Base>
   <Hero />
 
-  <section id="latest" class="wrap latest">
+  <section id="latest" class="wrap home-section">
     <div class="head reveal">
-      <h2>
-        最新文章
-      </h2>
+      <h2>最新文章</h2>
       <a href="/blog" class="all mono"><span class="hl">查看全部</span> →</a>
     </div>
 
@@ -23,11 +48,117 @@ const posts = (await getPosts()).slice(0, SITE.postsPerHome);
       {posts.length ? posts.map((p, i) => <PostCard post={p} index={i} />) : <div class="empty-state mono"><span>¯\_(ツ)_/¯</span><p>还没有文章，第一篇正在路上…</p></div>}
     </div>
   </section>
+
+  <section id="projects" class="wrap home-section">
+    <div class="head reveal">
+      <h2>项目</h2>
+      <a href="/projects" class="all mono"><span class="hl">查看全部</span> →</a>
+    </div>
+
+    {
+      projectPreviews.length ? (
+        <div class="project-grid">
+          {projectPreviews.map((p, i) => (
+            <a class="proj reveal" href={`/projects/${p.id}/`}>
+              <div class="proj-top mono">
+                <span class="no">{String(i + 1).padStart(2, '0')}</span>
+                {p.data.year && <span>{p.data.year}</span>}
+              </div>
+              <h3>{p.data.title}</h3>
+              <p>{p.data.desc}</p>
+              {p.data.tech.length > 0 && (
+                <div class="tech">
+                  {p.data.tech.slice(0, 5).map((t) => (
+                    <span class="tag">{t}</span>
+                  ))}
+                </div>
+              )}
+              <div class="more mono">
+                查看详情 <span class="go">→</span>
+              </div>
+            </a>
+          ))}
+        </div>
+      ) : (
+        <div class="empty-state mono">
+          <span>¯\_(ツ)_/¯</span>
+          <p>还没有项目，正在动手做。</p>
+        </div>
+      )
+    }
+  </section>
+
+  <section id="works" class="wrap home-section">
+    <div class="head reveal">
+      <h2>作品</h2>
+      <a href="/works" class="all mono"><span class="hl">查看全部</span> →</a>
+    </div>
+
+    <div class="shelf-links mono">
+      {shelfCounts.map((cat) => (
+        <a href={`/works/${cat.slug}/`}>
+          {cat.name} <span class="count">{cat.count} {cat.unit}</span>
+        </a>
+      ))}
+    </div>
+
+    {
+      workPreviews.length ? (
+        <div class="work-list">
+          {workPreviews.map((w) => {
+            const { categoryName, kindName } = workMeta(w.id);
+            return (
+              <a class="work-row reveal" href={`/works/${w.id}/`}>
+                {w.data.cover ? (
+                  <img class="thumb" src={w.data.cover} alt="" loading="lazy" />
+                ) : (
+                  <span class="thumb thumb-empty mono">{categoryName}</span>
+                )}
+                <span class="work-title">
+                  <b>{w.data.title}</b>
+                  <span>{w.data.summary ?? `${categoryName} · ${kindName}`}</span>
+                </span>
+                <span class="work-meta mono">
+                  {categoryName} · {kindName} · {formatDate(w.data.date)}
+                </span>
+              </a>
+            );
+          })}
+        </div>
+      ) : (
+        <div class="empty-state mono">
+          <span>¯\_(ツ)_/¯</span>
+          <p>还没有作品，慢慢来。</p>
+        </div>
+      )
+    }
+  </section>
+
+  <section id="docs" class="wrap home-section">
+    <div class="head reveal">
+      <h2>文档</h2>
+      <a href="/docs" class="all mono"><span class="hl">查看全部</span> →</a>
+    </div>
+
+    <div class="doc-grid">
+      <a class="doc reveal" href="/docs/kok/">
+        <div class="doc-top mono">
+          <span class="no">01</span>
+          <span>kok</span>
+        </div>
+        <h3>kok 帮助中心</h3>
+        <p>kok 的完整介绍与操作手册：入门、Agent、我的作品、资料库、设置和参考。</p>
+        <div class="more mono">
+          打开文档 <span class="go">→</span>
+        </div>
+      </a>
+    </div>
+  </section>
 </Base>
 
 <style>
-  .latest {
-    padding-top: 40px;
+  .home-section {
+    padding-top: 64px;
   }
 
   .head {
@@ -35,7 +166,7 @@ const posts = (await getPosts()).slice(0, SITE.postsPerHome);
     align-items: baseline;
     justify-content: space-between;
     padding-bottom: 20px;
-    margin-bottom: 48px;
+    margin-bottom: 44px;
     border-bottom: 2px solid var(--border);
   }
 
@@ -53,5 +184,231 @@ const posts = (await getPosts()).slice(0, SITE.postsPerHome);
   .pane {
     display: grid;
     gap: 72px;
+  }
+
+  /* 项目卡片 */
+  .project-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 24px;
+  }
+
+  .proj {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 24px;
+    border: 2px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--card);
+    box-shadow: 5px 5px 0 var(--shadow-c);
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+
+  .proj:hover {
+    transform: translate(-2px, -2px);
+    box-shadow: 8px 8px 0 var(--shadow-hover);
+  }
+
+  .proj-top {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  .no {
+    color: var(--accent);
+    font-weight: 700;
+  }
+
+  .proj h3 {
+    margin: 0;
+    font: 700 22px var(--font-display);
+    letter-spacing: -0.02em;
+  }
+
+  .proj p {
+    margin: 0;
+    font-size: 14.5px;
+    line-height: 1.7;
+    color: var(--ink-2);
+  }
+
+  .tech {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .tech .tag {
+    font-size: 12px;
+    padding: 2px 9px;
+    border-width: 1.5px;
+  }
+
+  .more {
+    margin-top: auto;
+    padding-top: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--accent);
+  }
+
+  .go {
+    display: inline-block;
+    transition: transform 0.2s;
+  }
+
+  .proj:hover .go,
+  .doc:hover .go {
+    transform: translateX(4px);
+  }
+
+  /* 作品列表 */
+  .shelf-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 22px;
+    font-size: 13px;
+  }
+
+  .shelf-links a {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 7px;
+    padding: 6px 14px;
+    border: 1.5px solid var(--line);
+    border-radius: 999px;
+    color: var(--ink-2);
+    transition: border-color 0.2s, color 0.2s, transform 0.2s;
+  }
+
+  .shelf-links a:hover {
+    color: var(--accent);
+    border-color: var(--accent);
+    transform: translateY(-1px);
+  }
+
+  .shelf-links .count {
+    color: var(--muted);
+    font-size: 12px;
+  }
+
+  .work-list {
+    border-top: 1.5px dashed var(--line);
+  }
+
+  .work-row {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 16px 10px;
+    border-bottom: 1.5px dashed var(--line);
+    color: var(--ink);
+    transition: padding-left 0.18s, background 0.18s;
+  }
+
+  .work-row:hover {
+    padding-left: 18px;
+    background: color-mix(in srgb, var(--ink) 4%, transparent);
+  }
+
+  .thumb {
+    flex: none;
+    width: 52px;
+    height: 52px;
+    object-fit: cover;
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+  }
+
+  .thumb-empty {
+    display: grid;
+    place-items: center;
+    background: var(--paper-2);
+    color: var(--muted);
+    font: 700 12px var(--font-mono);
+  }
+
+  .work-title {
+    display: grid;
+    gap: 4px;
+    flex: 1;
+    min-width: 0;
+  }
+
+  .work-title b {
+    font: 600 17px var(--font-display);
+    letter-spacing: -0.01em;
+  }
+
+  .work-title span {
+    font-size: 13px;
+    color: var(--muted);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .work-meta {
+    flex: none;
+    font-size: 12.5px;
+    color: var(--muted);
+  }
+
+  /* 文档卡片 */
+  .doc-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 24px;
+  }
+
+  .doc {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 24px;
+    border: 2px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--card);
+    box-shadow: 5px 5px 0 var(--shadow-c);
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+
+  .doc:hover {
+    transform: translate(-2px, -2px);
+    box-shadow: 8px 8px 0 var(--shadow-hover);
+  }
+
+  .doc-top {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  .doc h3 {
+    margin: 0;
+    font: 700 21px var(--font-display);
+    letter-spacing: -0.02em;
+  }
+
+  .doc p {
+    margin: 0;
+    font-size: 14.5px;
+    line-height: 1.7;
+    color: var(--ink-2);
+  }
+
+  @media (max-width: 640px) {
+    .work-meta {
+      display: none;
+    }
+
+    .work-title span {
+      white-space: normal;
+    }
   }
 </style>
