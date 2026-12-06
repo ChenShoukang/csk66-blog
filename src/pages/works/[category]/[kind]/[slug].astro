@@ -1,5 +1,6 @@
 ---
 import Base from '../../../../layouts/Base.astro';
+import AlbumArt from '../../../../components/AlbumArt.astro';
 import { findCategory } from '../../../../data/works';
 import { formatDate } from '../../../../utils';
 import { getCollection, render } from 'astro:content';
@@ -73,7 +74,13 @@ const totalLabel = totalSeconds ? `${Math.floor(totalSeconds / 60)}:${String(tot
           <div class="album-stage">
             {cover && (
               <div class="sleeve">
-                <img class="album-cover" src={cover} alt={title} />
+                <AlbumArt
+                  cover={cover}
+                  title={title}
+                  tracksCount={tracks.length}
+                  year={year ?? date.getUTCFullYear()}
+                  size="lg"
+                />
               </div>
             )}
 
@@ -227,6 +234,7 @@ const totalLabel = totalSeconds ? `${Math.floor(totalSeconds / 60)}:${String(tot
     const curEl = document.getElementById('np-cur')!;
     const durEl = document.getElementById('np-dur')!;
     const seek = document.getElementById('np-seek') as HTMLInputElement;
+    const jacketBar = document.getElementById('jacket-bar');
 
     let currentIndex = 0;
     let seeking = false;
@@ -240,6 +248,7 @@ const totalLabel = totalSeconds ? `${Math.floor(totalSeconds / 60)}:${String(tot
 
     const syncUI = () => {
       const playing = !player.paused && !player.ended && !!player.getAttribute('src');
+      document.getElementById('album-root')?.classList.toggle('is-playing', playing);
       icPlay.toggleAttribute('hidden', playing);
       icPause.toggleAttribute('hidden', !playing);
       statusEl.textContent = playing
@@ -262,6 +271,7 @@ const totalLabel = totalSeconds ? `${Math.floor(totalSeconds / 60)}:${String(tot
       durEl.textContent = btn.dataset.dur || '0:00';
       curEl.textContent = '0:00';
       seek.value = '0';
+      if (jacketBar) jacketBar.style.transform = 'scaleX(0)';
       if (player.getAttribute('src') !== src) {
         player.src = src;
       }
@@ -318,7 +328,9 @@ const totalLabel = totalSeconds ? `${Math.floor(totalSeconds / 60)}:${String(tot
       if (seeking || !Number.isFinite(player.duration) || player.duration <= 0) return;
       curEl.textContent = fmt(player.currentTime);
       durEl.textContent = fmt(player.duration);
-      seek.value = String((player.currentTime / player.duration) * 100);
+      const ratio = player.currentTime / player.duration;
+      seek.value = String(ratio * 100);
+      if (jacketBar) jacketBar.style.transform = `scaleX(${ratio})`;
     });
 
     player.addEventListener('loadedmetadata', () => {
@@ -392,23 +404,16 @@ const totalLabel = totalSeconds ? `${Math.floor(totalSeconds / 60)}:${String(tot
 
   .album-stage {
     display: grid;
-    grid-template-columns: 260px minmax(0, 1fr);
-    gap: clamp(24px, 4vw, 56px);
-    padding: clamp(24px, 3.5vw, 40px) 0;
+    grid-template-columns: minmax(240px, 312px) minmax(0, 1fr);
+    gap: clamp(28px, 5vw, 60px);
+    padding: clamp(28px, 4vw, 48px) 0;
     border-bottom: 1px solid var(--line);
     align-items: center;
   }
 
   .sleeve {
-    aspect-ratio: 1;
-    overflow: hidden;
-    background: var(--bg-subtle);
-  }
-
-  .album-cover {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
+    display: flex;
+    align-items: center;
   }
 
   .deck {
@@ -641,7 +646,8 @@ const totalLabel = totalSeconds ? `${Math.floor(totalSeconds / 60)}:${String(tot
     }
 
     .sleeve {
-      max-width: 220px;
+      max-width: 280px;
+      width: 100%;
     }
 
     .work-pager {

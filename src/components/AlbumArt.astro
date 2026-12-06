@@ -1,0 +1,276 @@
+---
+interface Props {
+  cover: string;
+  title: string;
+  tracksCount?: number;
+  year?: number | string;
+  size?: 'sm' | 'lg';
+}
+
+const { cover, title, tracksCount, year, size = 'sm' } = Astro.props;
+const meta = [tracksCount ? `${String(tracksCount).padStart(2, '0')} TRACKS` : '', year ? String(year) : '']
+  .filter(Boolean)
+  .join(' · ');
+---
+
+<figure class:list={['jewel', `tape-${size}`]}>
+  <!-- 左侧经典透明亚克力 CD 盒棱纹脊 -->
+  <div class="tray" aria-hidden="true">
+    <span class="tray-hinge top"></span>
+    <span class="tray-ribs"></span>
+    <span class="tray-hinge bottom"></span>
+  </div>
+
+  <!-- 右侧完整 1:1 专辑封面画册 -->
+  <div class="booklet">
+    <img src={cover} alt={title} loading="lazy" class="booklet-img" />
+    <span class="booklet-vignette" aria-hidden="true"></span>
+
+    {meta && <span class="booklet-meta mono" aria-hidden="true">{meta}</span>}
+    <span class="booklet-title serif" aria-hidden="true">{title}</span>
+    <span class="booklet-mark mono" aria-hidden="true">csk</span>
+
+    {size === 'lg' && <span class="booklet-progress" id="jacket-bar" aria-hidden="true"></span>}
+  </div>
+
+  <!-- 亚克力透明盒面微光泽与内压片卡点 -->
+  <span class="case-glare" aria-hidden="true"></span>
+  <span class="case-clip top" aria-hidden="true"></span>
+  <span class="case-clip bottom" aria-hidden="true"></span>
+</figure>
+
+<style>
+  /* 标准 CD Jewel Case 横向比例（142 × 125 mm ≈ 114 : 100）：完整露出 1:1 专辑封面 */
+  .jewel {
+    position: relative;
+    margin: 0;
+    width: 100%;
+    aspect-ratio: 114 / 100;
+    container-type: inline-size;
+    display: grid;
+    grid-template-columns: 11% 1fr;
+    padding: 3px;
+    border-radius: 4px;
+    overflow: hidden;
+    background: linear-gradient(
+      145deg,
+      rgba(255, 255, 255, 0.16) 0%,
+      rgba(255, 255, 255, 0.04) 48%,
+      rgba(255, 255, 255, 0.1) 100%
+    );
+    box-shadow:
+      0 22px 48px -18px rgba(0, 0, 0, 0.86),
+      0 0 0 1px rgba(255, 255, 255, 0.2),
+      inset 0 1px 0 rgba(255, 255, 255, 0.34),
+      inset 0 -1px 0 rgba(255, 255, 255, 0.12);
+    transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.45s ease;
+  }
+
+  :global(:root:not(.dark)) .jewel {
+    background: linear-gradient(
+      145deg,
+      rgba(255, 255, 255, 0.9) 0%,
+      rgba(232, 232, 228, 0.72) 52%,
+      rgba(255, 255, 255, 0.82) 100%
+    );
+    box-shadow:
+      0 18px 40px -16px rgba(0, 0, 0, 0.28),
+      0 0 0 1px rgba(17, 17, 19, 0.18),
+      inset 0 1px 0 rgba(255, 255, 255, 0.95),
+      inset 0 -1px 0 rgba(0, 0, 0, 0.08);
+  }
+
+  :global(.l-body:hover) .jewel,
+  .jewel:hover {
+    transform: translateY(-2px);
+  }
+
+  .tape-lg {
+    max-width: 312px;
+  }
+
+  .tape-sm {
+    max-width: 260px;
+  }
+
+  /* 左侧透明亚克力棱纹卡槽脊 */
+  .tray {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: space-between;
+    background: linear-gradient(
+      to right,
+      rgba(255, 255, 255, 0.14) 0%,
+      rgba(16, 18, 24, 0.88) 22%,
+      rgba(12, 14, 19, 0.94) 76%,
+      rgba(0, 0, 0, 0.75) 100%
+    );
+    border-right: 1px solid rgba(255, 255, 255, 0.18);
+    border-radius: 2px 0 0 2px;
+    overflow: hidden;
+  }
+
+  .tray-ribs {
+    flex: 1;
+    margin: 2px 14%;
+    background: repeating-linear-gradient(
+      to bottom,
+      rgba(255, 255, 255, 0.12) 0 1.5px,
+      rgba(0, 0, 0, 0.55) 1.5px 4px
+    );
+    border-left: 1px solid rgba(255, 255, 255, 0.08);
+    border-right: 1px solid rgba(0, 0, 0, 0.45);
+  }
+
+  .tray-hinge {
+    height: 8.5%;
+    margin: 0 12%;
+    background: linear-gradient(
+      to right,
+      rgba(255, 255, 255, 0.22),
+      rgba(255, 255, 255, 0.05) 55%,
+      rgba(0, 0, 0, 0.35)
+    );
+    border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+  }
+
+  .tray-hinge.bottom {
+    border-bottom: none;
+    border-top: 1px solid rgba(255, 255, 255, 0.14);
+  }
+
+  /* 右侧完整 1:1 封面画册 */
+  .booklet {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: #121622;
+    border-radius: 0 2px 2px 0;
+  }
+
+  .booklet-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: transform 0.75s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+
+  :global(.l-body:hover) .booklet-img,
+  .jewel:hover .booklet-img {
+    transform: scale(1.028);
+  }
+
+  /* 极克制的上下边缘暗角，仅保证文字清晰、完全不遮挡封面主体 */
+  .booklet-vignette {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(
+      to bottom,
+      rgba(6, 8, 14, 0.34) 0%,
+      transparent 24%,
+      transparent 68%,
+      rgba(6, 8, 14, 0.42) 100%
+    );
+  }
+
+  /* 中轴对称排版：顶部细小曲目/年份 + 下部居中专辑名 + 右下角极小 csk */
+  .booklet-meta {
+    position: absolute;
+    top: 6.8%;
+    left: 0;
+    right: 0;
+    text-align: center;
+    font-size: clamp(7.5px, 2.7cqw, 9.5px);
+    line-height: 1;
+    letter-spacing: 0.2em;
+    color: rgba(244, 242, 238, 0.74);
+    text-shadow: 0 1px 6px rgba(0, 0, 0, 0.55);
+  }
+
+  .booklet-title {
+    position: absolute;
+    bottom: 13%;
+    left: 0;
+    right: 0;
+    text-align: center;
+    font-weight: 400;
+    font-size: clamp(16px, 8cqw, 26px);
+    line-height: 1;
+    letter-spacing: 0.26em;
+    padding-left: 0.26em;
+    color: rgba(248, 247, 243, 0.95);
+    text-shadow: 0 2px 14px rgba(0, 0, 0, 0.55);
+  }
+
+  .booklet-mark {
+    position: absolute;
+    right: 5.5%;
+    bottom: 4.8%;
+    font-size: clamp(7.5px, 2.7cqw, 9.5px);
+    line-height: 1;
+    letter-spacing: 0.14em;
+    color: rgba(244, 242, 238, 0.56);
+    text-shadow: 0 1px 4px rgba(0, 0, 0, 0.5);
+  }
+
+  /* 播放进度极细丝线（贴合封面底边，零侵扰） */
+  .booklet-progress {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 2px;
+    background: rgba(248, 247, 243, 0.88);
+    transform-origin: 0 50%;
+    transform: scaleX(0);
+    transition: transform 0.2s linear;
+  }
+
+  /* 透明盒面斜向微弱玻璃反光与左折页高光 */
+  .case-glare {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background:
+      linear-gradient(
+        124deg,
+        rgba(255, 255, 255, 0.13) 0%,
+        rgba(255, 255, 255, 0.03) 22%,
+        transparent 38%,
+        transparent 76%,
+        rgba(255, 255, 255, 0.05) 100%
+      ),
+      linear-gradient(
+        to right,
+        transparent 10.6%,
+        rgba(255, 255, 255, 0.22) 11.2%,
+        rgba(0, 0, 0, 0.3) 12.1%,
+        transparent 13.8%
+      );
+  }
+
+  /* 上下透明亚克力小卡扣（压住画册边缘的物理细节） */
+  .case-clip {
+    position: absolute;
+    left: 55%;
+    transform: translateX(-50%);
+    width: 11%;
+    height: 2.5px;
+    border-radius: 1px;
+    background: rgba(255, 255, 255, 0.28);
+    pointer-events: none;
+  }
+
+  .case-clip.top {
+    top: 3px;
+  }
+
+  .case-clip.bottom {
+    bottom: 3px;
+  }
+</style>

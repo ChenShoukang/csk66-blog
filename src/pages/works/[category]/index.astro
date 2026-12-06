@@ -1,5 +1,6 @@
 ---
 import Base from '../../../layouts/Base.astro';
+import AlbumArt from '../../../components/AlbumArt.astro';
 import { WORK_CATEGORIES, findCategory } from '../../../data/works';
 import { formatDate } from '../../../utils';
 import { getCollection } from 'astro:content';
@@ -124,14 +125,26 @@ const activeKinds = cat.kinds
 
                 <a href={`/works/${cat.slug}/${kind}/${slug}/`} class="l-body" data-hover-video={e.data.video ? 'true' : undefined}>
                   <h2 class="l-title serif">{e.data.title}</h2>
-                  {(e.data.video || media) && (
-                    <div class:list={['l-media', { square: cat.slug === 'sound' }]}>
-                      {e.data.video ? (
-                        <video src={e.data.video} poster={media} muted loop playsinline preload="metadata" />
-                      ) : (
-                        media && <img src={media} alt={e.data.title} loading="lazy" />
-                      )}
+                  {cat.slug === 'sound' && media ? (
+                    <div class="l-album">
+                      <AlbumArt
+                        cover={media}
+                        title={e.data.title}
+                        tracksCount={e.data.tracks.length || undefined}
+                        year={e.data.year ?? e.data.date.getUTCFullYear()}
+                        size="sm"
+                      />
                     </div>
+                  ) : (
+                    (e.data.video || media) && (
+                      <div class="l-media">
+                        {e.data.video ? (
+                          <video src={e.data.video} poster={media} muted loop playsinline preload="metadata" />
+                        ) : (
+                          media && <img src={media} alt={e.data.title} loading="lazy" />
+                        )}
+                      </div>
+                    )
                   )}
                 </a>
               </article>
@@ -348,16 +361,18 @@ const activeKinds = cat.kinds
     letter-spacing: -0.015em;
   }
 
+  .l-album {
+    grid-column: 3;
+    display: flex;
+    justify-content: flex-end;
+  }
+
   .l-media {
     grid-column: 3;
     aspect-ratio: 16 / 10;
     overflow: hidden;
     background: var(--bg-subtle);
     border: 1px solid var(--line);
-  }
-
-  .l-media.square {
-    aspect-ratio: 4 / 3;
   }
 
   .l-media img,
@@ -411,8 +426,10 @@ const activeKinds = cat.kinds
       gap: 16px;
     }
 
-    .l-media {
+    .l-media,
+    .l-album {
       grid-column: 1;
+      justify-content: flex-start;
     }
   }
 

@@ -1,6 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import Hero from '../components/Hero.astro';
+import AlbumArt from '../components/AlbumArt.astro';
 import { SITE } from '../config';
 import { getPosts, formatDate } from '../utils';
 import { KOK_DOCS } from '../data/kok-docs';
@@ -45,6 +46,8 @@ const indexRows = [
           href: `/works/${album.id}/`,
           action: 'LISTEN',
           media: album.data.cover,
+          tracksCount: album.data.tracks.length,
+          year: album.data.year ?? album.data.date.getUTCFullYear(),
           video: undefined as string | undefined,
           extraHref: undefined as string | undefined,
           extraLabel: undefined as string | undefined,
@@ -102,13 +105,25 @@ const indexRows = [
 
           <a href={row.href} class="l-body" data-hover-video={row.video ? 'true' : undefined}>
             <h2 class="l-title serif">{row.title}</h2>
-            <div class="l-media">
-              {row.video ? (
-                <video src={row.video} poster={row.media} muted loop playsinline preload="metadata" />
-              ) : (
-                row.media && <img src={row.media} alt={row.title} loading="lazy" />
-              )}
-            </div>
+            {row.kind === 'SOUND' && row.media ? (
+              <div class="l-album">
+                <AlbumArt
+                  cover={row.media}
+                  title={row.title}
+                  tracksCount={'tracksCount' in row ? row.tracksCount : undefined}
+                  year={'year' in row ? row.year : undefined}
+                  size="sm"
+                />
+              </div>
+            ) : (
+              <div class="l-media">
+                {row.video ? (
+                  <video src={row.video} poster={row.media} muted loop playsinline preload="metadata" />
+                ) : (
+                  row.media && <img src={row.media} alt={row.title} loading="lazy" />
+                )}
+              </div>
+            )}
           </a>
         </article>
       ))}
@@ -315,6 +330,12 @@ const indexRows = [
     color: var(--ink);
   }
 
+  .l-album {
+    grid-column: 3;
+    display: flex;
+    justify-content: flex-end;
+  }
+
   .l-media {
     grid-column: 3;
     aspect-ratio: 16 / 10;
@@ -437,8 +458,10 @@ const indexRows = [
       gap: 16px;
     }
 
-    .l-media {
+    .l-media,
+    .l-album {
       grid-column: 1;
+      justify-content: flex-start;
     }
   }
 

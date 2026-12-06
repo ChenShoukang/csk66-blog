@@ -1,5 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
+import AlbumArt from '../components/AlbumArt.astro';
 import { WORK_CATEGORIES } from '../data/works';
 import { formatDate } from '../utils';
 import { getCollection } from 'astro:content';
@@ -109,14 +110,26 @@ const nonEmpty = sections.filter((s) => s.items.length > 0);
 
                         <a href={`/works/${w.id}/`} class="l-body" data-hover-video={w.data.video ? 'true' : undefined}>
                           <h2 class="l-title serif">{w.data.title}</h2>
-                          {(w.data.video || media) && (
-                            <div class:list={['l-media', { square: sec.slug === 'sound' }]}>
-                              {w.data.video ? (
-                                <video src={w.data.video} poster={media} muted loop playsinline preload="metadata" />
-                              ) : (
-                                media && <img src={media} alt={w.data.title} loading="lazy" />
-                              )}
+                          {sec.slug === 'sound' && media ? (
+                            <div class="l-album">
+                              <AlbumArt
+                                cover={media}
+                                title={w.data.title}
+                                tracksCount={w.data.tracks.length || undefined}
+                                year={w.data.year ?? w.data.date.getUTCFullYear()}
+                                size="sm"
+                              />
                             </div>
+                          ) : (
+                            (w.data.video || media) && (
+                              <div class="l-media">
+                                {w.data.video ? (
+                                  <video src={w.data.video} poster={media} muted loop playsinline preload="metadata" />
+                                ) : (
+                                  media && <img src={media} alt={w.data.title} loading="lazy" />
+                                )}
+                              </div>
+                            )
                           )}
                         </a>
                       </article>
@@ -273,16 +286,18 @@ const nonEmpty = sections.filter((s) => s.items.length > 0);
     letter-spacing: -0.015em;
   }
 
+  .l-album {
+    grid-column: 3;
+    display: flex;
+    justify-content: flex-end;
+  }
+
   .l-media {
     grid-column: 3;
     aspect-ratio: 16 / 10;
     overflow: hidden;
     background: var(--bg-subtle);
     border: 1px solid var(--line);
-  }
-
-  .l-media.square {
-    aspect-ratio: 4 / 3;
   }
 
   .l-media img,
@@ -393,8 +408,10 @@ const nonEmpty = sections.filter((s) => s.items.length > 0);
       gap: 16px;
     }
 
-    .l-media {
+    .l-media,
+    .l-album {
       grid-column: 1;
+      justify-content: flex-start;
     }
   }
 
