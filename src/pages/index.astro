@@ -16,17 +16,17 @@ const works = (
   await getCollection('works', ({ data }) => import.meta.env.DEV || !data.draft)
 ).sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
 
-const stills = works.filter((w) => w.id.startsWith('films/') && !w.data.video && w.data.cover);
-const homeStills = stills.slice(0, 8);
-const album = works.find((w) => w.data.tracks.length > 0);
-const reel = works.find((w) => !!w.data.video);
+const visuals = works.filter((w) => w.id.startsWith('visual/') && w.data.cover);
+const homeVisuals = visuals.slice(0, 8);
+const album = works.find((w) => w.id.startsWith('sound/') && w.data.tracks.length > 0) ?? works.find((w) => w.data.tracks.length > 0);
+const reel = works.find((w) => w.id.startsWith('motion/') && !!w.data.video) ?? works.find((w) => !!w.data.video);
 const docPageCount = KOK_DOCS.reduce((total, section) => total + section.pages.length, 0) + 1;
 
 const indexRows = [
   ...projects.slice(0, 3).map((p, i) => ({
     no: String(i + 1).padStart(2, '0'),
     sub: p.id === 'kok' ? `APP · ${docPageCount}P DOCS` : `PROJECT · ${p.data.year ?? ''}`,
-    kind: 'TOOL',
+    kind: 'PROJECT',
     title: p.data.title,
     href: `/projects/${p.id}/`,
     action: 'OPEN',
@@ -40,7 +40,7 @@ const indexRows = [
         {
           no: String(Math.min(projects.length, 3) + 1).padStart(2, '0'),
           sub: `ALBUM · ${String(album.data.tracks.length).padStart(2, '0')} TRACKS`,
-          kind: 'MUSIC',
+          kind: 'SOUND',
           title: album.data.title,
           href: `/works/${album.id}/`,
           action: 'LISTEN',
@@ -56,7 +56,7 @@ const indexRows = [
         {
           no: String(Math.min(projects.length, 3) + (album ? 2 : 1)).padStart(2, '0'),
           sub: 'REEL · 2026',
-          kind: 'FILM',
+          kind: 'MOTION',
           title: reel.data.title,
           href: `/works/${reel.id}/`,
           action: 'WATCH',
@@ -115,20 +115,20 @@ const indexRows = [
     </div>
   </section>
 
-  <!-- STILLS：大画幅 2 列静帧展陈 -->
+  <!-- VISUAL：大画幅 2 列视觉展陈 -->
   {
-    homeStills.length > 0 && (
+    homeVisuals.length > 0 && (
       <section class="wrap section">
         <div class="sec-head mono">
           <div class="sec-left">
-            <span>STILLS</span>
-            <span class="paren">( <span>{String(stills.length).padStart(2, '0')}</span> )</span>
+            <span>VISUAL</span>
+            <span class="paren">( <span>{String(visuals.length).padStart(2, '0')}</span> )</span>
           </div>
-          <a href="/works/films/" class="sec-link"><span class="hl">FILM ARCHIVE</span> →</a>
+          <a href="/works/visual/" class="sec-link"><span class="hl">ALL VISUAL</span> →</a>
         </div>
 
         <div class="still-grid">
-          {homeStills.map((s, i) => (
+          {homeVisuals.map((s, i) => (
             <a href={`/works/${s.id}/`} class="still-card reveal">
               <div class="still-img">
                 <img src={s.data.cover} alt={s.data.title} loading="lazy" />

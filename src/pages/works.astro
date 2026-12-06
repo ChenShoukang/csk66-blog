@@ -1,6 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
-import { WORK_CATEGORIES, findCategory } from '../data/works';
+import { WORK_CATEGORIES } from '../data/works';
 import { formatDate } from '../utils';
 import { getCollection } from 'astro:content';
 
@@ -8,10 +8,12 @@ const entries = (await getCollection('works', ({ data }) => import.meta.env.DEV 
   (a, b) => b.data.date.valueOf() - a.data.date.valueOf(),
 );
 
-const counts = WORK_CATEGORIES.map((cat) => ({
+const sections = WORK_CATEGORIES.map((cat) => ({
   ...cat,
-  count: entries.filter((e) => e.id.split('/')[0] === cat.slug).length,
+  items: entries.filter((e) => e.id.split('/')[0] === cat.slug),
 }));
+
+const nonEmpty = sections.filter((s) => s.items.length > 0);
 ---
 
 <Base title="WORK">
@@ -19,11 +21,11 @@ const counts = WORK_CATEGORIES.map((cat) => ({
     <header class="page-head">
       <div class="head-meta mono">
         <span class="paren">( <span>WORK · {String(entries.length).padStart(2, '0')}</span> )</span>
-        <nav class="filters" aria-label="Filter by category">
+        <nav class="filters" aria-label="Filter by medium">
           <a href="/works/" class="active">ALL</a>
-          {counts.map((cat) => (
+          {sections.map((cat) => (
             <a href={`/works/${cat.slug}/`}>
-              {cat.name} <span class="u-g">{cat.count}</span>
+              {cat.name} <span class="u-g">{cat.items.length}</span>
             </a>
           ))}
         </nav>
@@ -32,47 +34,112 @@ const counts = WORK_CATEGORIES.map((cat) => ({
     </header>
 
     {
-      entries.length === 0 ? (
+      nonEmpty.length === 0 ? (
         <div class="empty-state">( EMPTY )</div>
       ) : (
-        <div class="l-list">
-          {entries.map((w, i) => {
-            const [category, kind] = w.id.split('/');
-            const cat = findCategory(category);
-            const kindMeta = cat?.kinds.find((k) => k.slug === kind);
-            const media = w.data.cover ?? w.data.poster;
-            const sub = w.data.tracks.length > 0
-              ? `ALBUM · ${String(w.data.tracks.length).padStart(2, '0')}`
-              : w.data.video
-                ? 'REEL'
-                : (kindMeta?.name ?? cat?.name ?? category);
-            return (
-              <article class="l-row reveal">
-                <div class="l-top mono">
-                  <div class="l-meta">
-                    <span>{String(i + 1).padStart(2, '0')}</span>
-                    <span class="paren">( <span>{sub}</span> )</span>
-                    <span class="u-g">{cat?.name ?? category}</span>
-                  </div>
-                  <time class="u-g">{formatDate(w.data.date)}</time>
+        <div class="mediums">
+          {nonEmpty.map((sec) => (
+            <section class="medium-sec">
+              <div class="sec-head mono">
+                <div class="sec-left">
+                  <span>{sec.name}</span>
+                  <span class="paren">( <span>{String(sec.items.length).padStart(2, '0')}</span> )</span>
                 </div>
+                <a href={`/works/${sec.slug}/`} class="sec-link"><span class="hl">VIEW {sec.name}</span> →</a>
+              </div>
 
-                <a href={`/works/${w.id}/`} class="l-body">
-                  <h2 class="l-title serif">{w.data.title}</h2>
-                  {media && (
-                    <div class="l-media">
-                      <img src={media} alt={w.data.title} loading="lazy" />
-                    </div>
-                  )}
-                </a>
-              </article>
-            );
-          })}
+              {sec.layout === 'gallery' ? (
+                <div class="gallery-grid">
+                  {sec.items.map((w, i) => {
+                    const kind = w.id.split('/')[1];
+                    const kindName = sec.kinds.find((k) => k.slug === kind)?.name ?? kind.toUpperCase();
+                    const media = w.data.cover ?? w.data.poster;
+                    return (
+                      <a href={`/works/${w.id}/`} class="g-card reveal">
+                        {media && (
+                          <div class="g-img">
+                            <img src={media} alt={w.data.title} loading="lazy" />
+                          </div>
+                        )}
+                        <div class="g-cap mono">
+                          <span class="u-g">{String(i + 1).padStart(2, '0')}</span>
+                          <span class="g-name">{w.data.title}</span>
+                          <span class="u-g">{kindName}</span>
+                          <time class="u-g">{formatDate(w.data.date).slice(5)}</time>
+                        </div>
+                      </a>
+                    );
+                  })}
+                </div>
+              ) : sec.layout === 'list' ? (
+                <ul class="text-list">
+                  {sec.items.map((w) => {
+                    const kind = w.id.split('/')[1];
+                    const kindName = sec.kinds.find((k) => k.slug === kind)?.name ?? kind.toUpperCase();
+                    return (
+                      <li class="reveal">
+                        <a href={`/works/${w.id}/`}>
+                          <time class="mono u-g">{formatDate(w.data.date)}</time>
+                          <span class="t-title serif">{w.data.title}</span>
+                          <span class="mono u-g t-kind">{kindName}</span>
+                        </a>
+                      </li>
+                    );
+                  })}
+                </ul>
+              ) : (
+                <div class="l-list">
+                  {sec.items.map((w, i) => {
+                    const kind = w.id.split('/')[1];
+                    const kindName = sec.kinds.find((k) => k.slug === kind)?.name ?? kind.toUpperCase();
+                    const media = w.data.cover ?? w.data.poster;
+                    const metaLabel =
+                      w.data.tracks.length > 0
+                        ? `${kindName} · ${String(w.data.tracks.length).padStart(2, '0')} TRACKS`
+                        : kindName;
+                    return (
+                      <article class="l-row reveal">
+                        <div class="l-top mono">
+                          <div class="l-meta">
+                            <span>{String(i + 1).padStart(2, '0')}</span>
+                            <span class="u-g">{metaLabel}</span>
+                          </div>
+                          <time class="u-g">{formatDate(w.data.date)}</time>
+                        </div>
+
+                        <a href={`/works/${w.id}/`} class="l-body" data-hover-video={w.data.video ? 'true' : undefined}>
+                          <h2 class="l-title serif">{w.data.title}</h2>
+                          {(w.data.video || media) && (
+                            <div class:list={['l-media', { square: sec.slug === 'sound' }]}>
+                              {w.data.video ? (
+                                <video src={w.data.video} poster={media} muted loop playsinline preload="metadata" />
+                              ) : (
+                                media && <img src={media} alt={w.data.title} loading="lazy" />
+                              )}
+                            </div>
+                          )}
+                        </a>
+                      </article>
+                    );
+                  })}
+                </div>
+              )}
+            </section>
+          ))}
         </div>
       )
     }
   </div>
 </Base>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-hover-video]').forEach((el) => {
+    const vid = el.querySelector('video');
+    if (!vid) return;
+    el.addEventListener('pointerenter', () => vid.play().catch(() => {}));
+    el.addEventListener('pointerleave', () => vid.pause());
+  });
+</script>
 
 <style>
   .head-meta {
@@ -89,7 +156,7 @@ const counts = WORK_CATEGORIES.map((cat) => ({
   .filters {
     display: flex;
     flex-wrap: wrap;
-    gap: 18px;
+    gap: 20px;
   }
 
   .filters a {
@@ -102,10 +169,42 @@ const counts = WORK_CATEGORIES.map((cat) => ({
     color: var(--muted);
   }
 
+  .mediums {
+    display: flex;
+    flex-direction: column;
+    gap: clamp(64px, 8vw, 112px);
+  }
+
+  .sec-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 26px;
+    font-size: 12px;
+    letter-spacing: 0.12em;
+  }
+
+  .sec-left {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+  }
+
+  .sec-link {
+    color: var(--muted);
+    transition: color 0.2s;
+  }
+
+  .sec-link:hover {
+    color: var(--ink);
+  }
+
+  /* L 形行（MOTION / SOUND） */
   .l-list {
     display: flex;
     flex-direction: column;
-    gap: clamp(44px, 5.5vw, 76px);
+    gap: clamp(32px, 4.5vw, 56px);
   }
 
   .l-row {
@@ -131,9 +230,9 @@ const counts = WORK_CATEGORIES.map((cat) => ({
     left: 0;
     top: 0;
     width: 1px;
-    height: 50%;
+    height: 46%;
     background: var(--line);
-    transition: height 0.4s ease, background-color 0.3s ease;
+    transition: height 0.35s ease, background-color 0.3s ease;
   }
 
   .l-row:hover::before {
@@ -146,66 +245,162 @@ const counts = WORK_CATEGORIES.map((cat) => ({
     align-items: baseline;
     justify-content: space-between;
     gap: 16px;
-    padding-left: clamp(16px, 2.2vw, 28px);
-    margin-bottom: clamp(18px, 2.6vw, 32px);
-    font-size: 12px;
+    padding-left: clamp(16px, 2vw, 26px);
+    margin-bottom: clamp(14px, 2vw, 24px);
+    font-size: 11.5px;
     letter-spacing: 0.08em;
   }
 
   .l-meta {
     display: flex;
     flex-wrap: wrap;
-    align-items: baseline;
     gap: 14px;
   }
 
   .l-body {
     display: grid;
-    grid-template-columns: minmax(0, 7fr) minmax(0, 1fr) minmax(0, 4fr);
+    grid-template-columns: minmax(0, 6fr) minmax(0, 2fr) minmax(0, 4fr);
     align-items: end;
     gap: 24px;
-    padding-left: clamp(16px, 2.2vw, 28px);
+    padding-left: clamp(16px, 2vw, 26px);
   }
 
   .l-title {
     margin: 0;
     font-weight: 400;
-    font-size: clamp(28px, 4vw, 50px);
+    font-size: clamp(28px, 4vw, 52px);
     line-height: 1.06;
     letter-spacing: -0.015em;
-    color: var(--ink);
-    transition: opacity 0.25s;
-  }
-
-  .l-body:hover .l-title {
-    opacity: 0.76;
   }
 
   .l-media {
     grid-column: 3;
-    aspect-ratio: 4 / 3;
+    aspect-ratio: 16 / 10;
     overflow: hidden;
     background: var(--bg-subtle);
+    border: 1px solid var(--line);
   }
 
-  .l-media img {
+  .l-media.square {
+    aspect-ratio: 4 / 3;
+  }
+
+  .l-media img,
+  .l-media video {
     width: 100%;
     height: 100%;
     object-fit: cover;
-    transition: transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1);
+    display: block;
+    transition: transform 0.65s cubic-bezier(0.2, 0.7, 0.2, 1);
   }
 
-  .l-body:hover .l-media img {
-    transform: scale(1.04);
+  .l-body:hover .l-media img,
+  .l-body:hover .l-media video {
+    transform: scale(1.035);
+  }
+
+  /* 2 列大画幅视觉画廊（VISUAL） */
+  .gallery-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: clamp(24px, 3.2vw, 44px) clamp(20px, 2.8vw, 36px);
+  }
+
+  .g-card {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .g-img {
+    aspect-ratio: 16 / 11;
+    overflow: hidden;
+    background: var(--bg-subtle);
+    border: 1px solid var(--line);
+    transition: border-color 0.3s ease;
+  }
+
+  .g-card:hover .g-img {
+    border-color: var(--line-strong);
+  }
+
+  .g-img img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.75s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+
+  .g-card:hover .g-img img {
+    transform: scale(1.035);
+  }
+
+  .g-cap {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+    font-size: 11.5px;
+    letter-spacing: 0.06em;
+  }
+
+  .g-name {
+    flex: 1;
+    font-family: var(--font-body);
+    font-size: 14px;
+    color: var(--ink);
+    transition: color 0.2s;
+  }
+
+  .g-card:hover .g-name {
+    color: var(--muted);
+  }
+
+  /* 纯文字列表（TEXT） */
+  .text-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    border-top: 1px solid var(--line);
+  }
+
+  .text-list a {
+    display: flex;
+    align-items: baseline;
+    gap: 20px;
+    padding: 16px 0;
+    border-bottom: 1px solid var(--line);
+    transition: padding-left 0.2s;
+  }
+
+  .text-list a:hover {
+    padding-left: 8px;
+  }
+
+  .t-title {
+    flex: 1;
+    font-size: 21px;
+    font-weight: 400;
+  }
+
+  .t-kind {
+    font-size: 11.5px;
+    letter-spacing: 0.08em;
   }
 
   @media (max-width: 860px) {
     .l-body {
       grid-template-columns: 1fr;
+      gap: 16px;
     }
 
     .l-media {
       grid-column: 1;
+    }
+  }
+
+  @media (max-width: 680px) {
+    .gallery-grid {
+      grid-template-columns: 1fr;
     }
   }
 </style>

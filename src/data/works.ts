@@ -1,29 +1,51 @@
-// 作品分区：FILM / MUSIC / TEXT
-// 栏目对应 src/content/works/<分区>/<栏目>/*.md
-export type WorkKind = { slug: string; name: string; desc: string; unit?: string };
-export type WorkCategory = { slug: string; name: string; unit: string; kinds: WorkKind[] };
+// WORK 分类：按媒介分为 MOTION / VISUAL / SOUND / TEXT
+// 路径对应 src/content/works/<category>/<kind>/*.md
+export type WorkKind = { slug: string; name: string; desc?: string };
+export type WorkCategory = {
+  slug: 'motion' | 'visual' | 'sound' | 'text';
+  name: string;
+  layout: 'rows' | 'gallery' | 'list';
+  kinds: WorkKind[];
+};
 
 export const WORK_CATEGORIES: WorkCategory[] = [
   {
-    slug: 'films',
-    name: 'FILM',
-    unit: '',
-    kinds: [{ slug: 'mine', name: 'STILL', desc: '' }],
-  },
-  {
-    slug: 'music',
-    name: 'MUSIC',
-    unit: '',
-    kinds: [{ slug: 'creation', name: 'ALBUM', desc: '' }],
-  },
-  {
-    slug: 'books',
-    name: 'TEXT',
-    unit: '',
+    slug: 'motion',
+    name: 'MOTION',
+    layout: 'rows',
     kinds: [
-      { slug: 'translation', name: 'TRANSLATION', desc: '' },
-      { slug: 'novel', name: 'FICTION', desc: '' },
-      { slug: 'essay', name: 'ESSAY', desc: '' },
+      { slug: 'reel', name: 'REEL' },
+      { slug: 'film', name: 'FILM' },
+      { slug: 'animation', name: 'ANIMATION' },
+    ],
+  },
+  {
+    slug: 'visual',
+    name: 'VISUAL',
+    layout: 'gallery',
+    kinds: [
+      { slug: '3d', name: '3D' },
+      { slug: 'photo', name: 'PHOTO' },
+      { slug: 'design', name: 'DESIGN' },
+    ],
+  },
+  {
+    slug: 'sound',
+    name: 'SOUND',
+    layout: 'rows',
+    kinds: [
+      { slug: 'album', name: 'ALBUM' },
+      { slug: 'single', name: 'SINGLE' },
+    ],
+  },
+  {
+    slug: 'text',
+    name: 'TEXT',
+    layout: 'list',
+    kinds: [
+      { slug: 'fiction', name: 'FICTION' },
+      { slug: 'translation', name: 'TRANSLATION' },
+      { slug: 'essay', name: 'ESSAY' },
     ],
   },
 ];
