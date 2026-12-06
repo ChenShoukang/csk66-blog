@@ -1,8 +1,8 @@
 ---
 title: "常见问题"
-description: "以下说明适用于 v0.11.2 Preview。查看特定格式或功能的限制，见能力边界与未实现。"
+description: "以下说明适用于 v0.15.0 Preview。查看特定格式或功能的限制，见能力边界与未实现。"
 ---
-以下说明适用于 v0.11.2 Preview。查看特定格式或功能的限制，见[能力边界与未实现](/docs/kok/reference/boundaries/)。
+以下说明适用于 v0.15.0 Preview。查看特定格式或功能的限制，见[能力边界与未实现](/docs/kok/reference/boundaries/)。
 
 ## 使用与数据
 

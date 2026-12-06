@@ -6,7 +6,7 @@ kok 是一个本地优先的工作台。你可以读、看、听电脑里的资�
 
 [入门](#由此开始) · [Agent](#agent) · [我的作品](#我的作品) · [资料库](#资料库) · [设置](#设置) · [常见问题](/docs/kok/reference/faq/)
 
-这份帮助适用于 **v0.11.2 Preview**。下载、系统要求和更新方式见[安装 kok](/docs/kok/getting-started/install/)。
+这份帮助适用于 **v0.15.0 Preview**。下载、系统要求和更新方式见[安装 kok](/docs/kok/getting-started/install/)。
 
 
 ## 由此开始
@@ -26,6 +26,7 @@ kok 是一个本地优先的工作台。你可以读、看、听电脑里的资�
 | 你想做什么 | 操作说明 |
 | --- | --- |
 | 新建 PPT、双击改字或拖动换页 | [制作与编辑演示文稿](/docs/kok/works/presentations/) |
+| 做一份下周可换表继续交付的客户周报 | [从表格开始做客户周报](/docs/kok/getting-started/first-agent-project/#做一期可接着更新的客户周报) |
 | 改报告中的一段，或找回旧稿 | [编辑、对比与恢复文档](/docs/kok/works/create-documents/) |
 | 过几天继续做同一件作品 | [继续创作项目](/docs/kok/works/continue-editing/) |
 | 查找较早的项目和导出的副本 | [项目搜索与交付记录](/docs/kok/works/continue-editing/#项目搜索与交付记录) |

@@ -4,6 +4,75 @@ description: "这一页说明当前 kok 的版本状态、如何查看版本，�
 ---
 这一页说明当前 kok 的版本状态、如何查看版本，以及怎样把已有数据带到新版本。
 
+## v0.16.3 开发候选（未发布）
+
+当前暂停发行，先完成 [v0.16 整体收尾](https://github.com/ChenShoukang/kok/blob/main/docs/archive/V016_COMPLETION_CHECKLIST.md)。最近公开版为 v0.16.2。
+
+- 复杂文件表达、长度和自定义章节可补入当前要求；中途修改保留未提及要求，暂停恢复沿用已保存的版本。
+- 默认新任务通过原生工具保存成品，框架临时文件不能代替实际交付。
+- 本次是首批需求补齐；复杂取消与未见任务质量仍需继续验证。内核继续使用 Deep Agents / LangGraph。
+
+[本版验证](https://github.com/ChenShoukang/kok/blob/main/docs/VALIDATION_0.16.3.md) · [发布页](https://github.com/ChenShoukang/kok/releases)
+
+## v0.16.2 Preview
+
+- 关键结论可核对到当前来源的原文位置、版本和阅读记录，并核对是否写进已保存报告。
+- 用户要求的报告章节必须有独立标题和正文；缺项反馈定位到章节，便于局部修复。
+- 定位检查不证明事实或逻辑支撑；PPT 专业视觉质量、媒体与桌面迁移继续按规划推进。
+
+[本版验证](https://github.com/ChenShoukang/kok/blob/main/docs/VALIDATION_0.16.2.md) · [发布页](https://github.com/ChenShoukang/kok/releases)
+
+## v0.15.0 Preview
+
+- 工作区代码搜索、分段读取、SHA-256 保护补丁、Git 状态与差异。
+- 实际命令验证绑定文件与工作区版本；独立浏览器支持本地网页观察、输入与点击。
+- 通用远程网页、桌面操作和专业媒体引擎按后续计划推进。
+
+[本版验证](https://github.com/ChenShoukang/kok/blob/main/docs/VALIDATION_0.15.0.md) · [发布页](https://github.com/ChenShoukang/kok/releases)
+
+## v0.14.0 Preview
+
+- TypeScript 通用运行时、版本化任务与资产协议；新检查点通过公开接口恢复，并兼容 v0.13.0 状态。
+- 工作区后台命令需逐项批准，可查看真实完成状态、退出码与文件结果；中断后不自动重跑。
+- 能力与权限中显示九类能力的实际状态，视频、音乐生成和电脑操作等按后续计划推进。
+
+[本版验证与边界](https://github.com/ChenShoukang/kok/blob/main/docs/VALIDATION_0.14.0.md) · [后续计划](https://github.com/ChenShoukang/kok/blob/main/docs/archive/PROJECT_PLAN_0.14_TO_1.0.md) · [发布页](https://github.com/ChenShoukang/kok/releases)
+
+## v0.13.0 Preview
+
+- 新任务接入 Deep Agents / LangGraph 研究内核，优先支持资料阅读、研究与内容创作；审批、实际文件操作、成品回读和用量限制继续由 kok 执行。
+- 默认单 Agent，Node 运行组件随包提供，任务结束退出；等待审批的 SDK 状态可随任务日志恢复。
+- 修复中文传输，以及“采用最终修订预算”误判为额外改稿的问题。旧任务保留原运行方式。
+
+[内核说明](https://github.com/ChenShoukang/kok/blob/main/docs/RESEARCH_KERNEL_0.13.0.md) · [本版验证](https://github.com/ChenShoukang/kok/blob/main/docs/VALIDATION_0.13.0.md) · [发布页](https://github.com/ChenShoukang/kok/releases)
+
+## v0.12.2 Preview
+
+- 任务要求按消息顺序更新：后续消息可增加、替换或取消字数、页数、交付物、全文读取和改稿要求；“改成写报告”“先不要修改只分析”“取消字数限制”“只看开头”“改为全部资料”都生效。
+- 工具组、提示与验收读取同一份当前要求：聊天回复改为保存文件后，创建工具会重新开放。
+- 完成验收绑定最终交付物 ID 与版本：格式（DOCX/MD/TXT）、字数（字符/汉字/单词）、页数、回读在同一文件上同时成立；不同文件拼条件、旧版凑页数、只读一页、改稿后无回读都不再通过。
+- PPT 页覆盖计入来源全文；约束保留区优先最终修订并提示旧版本可能作废。
+
+[GitHub 发布页与下载](https://github.com/ChenShoukang/kok/releases/tag/v0.12.2) · [上一版说明](https://github.com/ChenShoukang/kok/releases/tag/v0.12.1)
+
+## v0.12.1 Preview
+
+- 中途改要求后，交付验收与可用工具按最新要求重新派生：8 页改 5 页按 5 页验收；追加“保存成文档”会开放创建工具。
+- 交付验收支持多个成果并存、来源范围收窄与“只在聊天回复不建文件”；区分成果页数与来源页码；新增字数按去格式汉字计数与创建后回读充分性检查。
+- `read_document` 与 `read_items` 统一精确覆盖：全文检查认可任一工具，长结果不再被二次裁中段，单条容量与多结果预算更可靠，较早来源的开头原文和约束句会保留。
+- 评测口径拆分完整完成/部分完成/需要输入/失败；引用与“无不实声明”指标改名写明范围，并新增事实与禁止项检查。
+
+[GitHub 发布页与下载](https://github.com/ChenShoukang/kok/releases/tag/v0.12.1) · [上一版说明](https://github.com/ChenShoukang/kok/releases/tag/v0.12.0)
+
+## v0.12.0 Preview
+
+- Agent 可以回读本任务刚创建的成果：创建、定点修改与结束能在同一任务内完成；重启、撤销和范围外读取仍按原边界校验。
+- 长资料改为精确原文分页读取：`read_items` 返回字符区间、`has_more` 与 `next_offset`，并记录来源覆盖率；全文任务要读完全部来源才能标记完成。
+- `finish_task` 的 completed 增加宿主交付验收：真实成果、演示文稿实际页数、创建/编辑后的当前回读与全文覆盖；未通过时只修失败项，已补救的失败不再阻断完成。
+- 按报告、改稿、演示等目标自动选择工具组；默认请求上限保持不变。
+
+[GitHub 发布页与下载](https://github.com/ChenShoukang/kok/releases/tag/v0.12.0) · [上一版说明](https://github.com/ChenShoukang/kok/releases/tag/v0.11.2)
+
 ## v0.11.2 Preview
 
 - 空白的 Agent 首页和「我的作品」可以用示例创建一份笔记。练习在本机完成。[第一篇笔记](/docs/kok/getting-started/first-work/)
@@ -28,13 +97,13 @@ description: "这一页说明当前 kok 的版本状态、如何查看版本，�
 
 ## 更新记录与验证
 
-版本变化和本版验收范围分别见[版本记录](https://github.com/ChenShoukang/kok/blob/main/CHANGELOG.md)与[v0.11.2 验证记录](https://github.com/ChenShoukang/kok/blob/main/docs/VALIDATION_0.11.2.md)。
+版本变化和本版验收范围分别见[版本记录](https://github.com/ChenShoukang/kok/blob/main/CHANGELOG.md)与[v0.15.0 验证记录](https://github.com/ChenShoukang/kok/blob/main/docs/VALIDATION_0.15.0.md)。
 
 ---
 
 **相关**
 
-- [v0.11.2 验证记录](https://github.com/ChenShoukang/kok/blob/main/docs/VALIDATION_0.11.2.md)
+- [v0.14.0 验证记录](https://github.com/ChenShoukang/kok/blob/main/docs/VALIDATION_0.14.0.md)
 - [版本记录](https://github.com/ChenShoukang/kok/blob/main/CHANGELOG.md)
 - [安装 kok](/docs/kok/getting-started/install/)
 - [帮助与支持](/docs/kok/help-and-support/)
