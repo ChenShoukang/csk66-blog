@@ -1,127 +1,211 @@
 ---
 import Base from '../layouts/Base.astro';
-import { WORK_CATEGORIES } from '../data/works';
+import { WORK_CATEGORIES, findCategory } from '../data/works';
+import { formatDate } from '../utils';
 import { getCollection } from 'astro:content';
 
-const entries = await getCollection('works', ({ data }) => import.meta.env.DEV || !data.draft);
-const byCategory = (slug: string) =>
-  entries.filter((e) => e.id.split('/')[0] === slug).sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+const entries = (await getCollection('works', ({ data }) => import.meta.env.DEV || !data.draft)).sort(
+  (a, b) => b.data.date.valueOf() - a.data.date.valueOf(),
+);
+
+const counts = WORK_CATEGORIES.map((cat) => ({
+  ...cat,
+  count: entries.filter((e) => e.id.split('/')[0] === cat.slug).length,
+}));
 ---
 
-<Base title="作品" description="书、影、音：看过的、听过的，和自己写下的">
+<Base title="WORK">
   <div class="wrap">
     <header class="page-head">
-      <div class="kicker">// 3 shelves</div>
-      <h1>作品<span style="color:var(--accent)">.</span></h1>
-      <p>书、影、音：看过的、听过的，和自己写下的。</p>
+      <div class="head-meta mono">
+        <span class="paren">( <span>WORK · {String(entries.length).padStart(2, '0')}</span> )</span>
+        <nav class="filters" aria-label="Filter by category">
+          <a href="/works/" class="active">ALL</a>
+          {counts.map((cat) => (
+            <a href={`/works/${cat.slug}/`}>
+              {cat.name} <span class="u-g">{cat.count}</span>
+            </a>
+          ))}
+        </nav>
+      </div>
+      <h1>WORK</h1>
     </header>
 
-    <div class="shelves">
-      {
-        WORK_CATEGORIES.map((cat) => {
-          const items = byCategory(cat.slug);
-          const latest = items[0];
-          return (
-            <a class="shelf reveal" href={`/works/${cat.slug}/`}>
-              <div class="top mono">
-                <span class="name">{cat.name}</span>
-                <span class="count">{items.length} {cat.unit}</span>
-              </div>
-              <ul class="kinds mono">
-                {cat.kinds.map((k) => (
-                  <li>{k.name}</li>
-                ))}
-              </ul>
-              <div class="foot mono">
-                {latest ? <span>最近：{latest.data.title}</span> : <span>还没有内容</span>}
-                <span class="go">进入 ↗</span>
-              </div>
-            </a>
-          );
-        })
-      }
-    </div>
+    {
+      entries.length === 0 ? (
+        <div class="empty-state">( EMPTY )</div>
+      ) : (
+        <div class="l-list">
+          {entries.map((w, i) => {
+            const [category, kind] = w.id.split('/');
+            const cat = findCategory(category);
+            const kindMeta = cat?.kinds.find((k) => k.slug === kind);
+            const media = w.data.cover ?? w.data.poster;
+            const sub = w.data.tracks.length > 0
+              ? `ALBUM · ${String(w.data.tracks.length).padStart(2, '0')}`
+              : w.data.video
+                ? 'REEL'
+                : (kindMeta?.name ?? cat?.name ?? category);
+            return (
+              <article class="l-row reveal">
+                <div class="l-top mono">
+                  <div class="l-meta">
+                    <span>{String(i + 1).padStart(2, '0')}</span>
+                    <span class="paren">( <span>{sub}</span> )</span>
+                    <span class="u-g">{cat?.name ?? category}</span>
+                  </div>
+                  <time class="u-g">{formatDate(w.data.date)}</time>
+                </div>
+
+                <a href={`/works/${w.id}/`} class="l-body">
+                  <h2 class="l-title serif">{w.data.title}</h2>
+                  {media && (
+                    <div class="l-media">
+                      <img src={media} alt={w.data.title} loading="lazy" />
+                    </div>
+                  )}
+                </a>
+              </article>
+            );
+          })}
+        </div>
+      )
+    }
   </div>
 </Base>
 
 <style>
-  .shelves {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
-    gap: 24px;
-  }
-
-  .shelf {
-    display: flex;
-    flex-direction: column;
-    gap: 14px;
-    min-height: 240px;
-    padding: 26px 24px;
-    border: 2px solid var(--border);
-    border-radius: var(--radius);
-    background: var(--card);
-    box-shadow: 5px 5px 0 var(--shadow-c);
-    transition: transform 0.2s, box-shadow 0.2s;
-  }
-
-  .shelf:hover {
-    transform: translate(-2px, -2px);
-    box-shadow: 8px 8px 0 var(--shadow-hover);
-  }
-
-  .top {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-  }
-
-  .name {
-    font: 800 46px/1 var(--font-display);
-    letter-spacing: -0.04em;
-  }
-
-  .count {
-    font-size: 12.5px;
-    color: var(--accent);
-  }
-
-  .kinds {
+  .head-meta {
     display: flex;
     flex-wrap: wrap;
-    gap: 6px;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-    font-size: 12.5px;
-  }
-
-  .kinds li {
-    padding: 2px 9px;
-    border: 1.5px solid var(--border);
-    border-radius: 999px;
-    color: var(--ink-2);
-  }
-
-  .foot {
-    display: flex;
-    align-items: center;
+    align-items: baseline;
     justify-content: space-between;
-    gap: 12px;
-    margin-top: auto;
-    padding-top: 8px;
-    border-top: 1.5px dashed var(--line);
-    font-size: 12.5px;
+    gap: 16px;
+    margin-bottom: 20px;
+    font-size: 12px;
+    letter-spacing: 0.08em;
+  }
+
+  .filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 18px;
+  }
+
+  .filters a {
+    color: var(--ink);
+    transition: color 0.2s;
+  }
+
+  .filters a:hover,
+  .filters a.active {
     color: var(--muted);
   }
 
-  .foot span:first-child {
-    overflow: hidden;
-    white-space: nowrap;
-    text-overflow: ellipsis;
+  .l-list {
+    display: flex;
+    flex-direction: column;
+    gap: clamp(44px, 5.5vw, 76px);
   }
 
-  .go {
-    color: var(--accent);
-    font-weight: 600;
+  .l-row {
+    position: relative;
+    border-top: 1px solid var(--line);
+    padding-top: 16px;
+    transition: opacity 0.3s ease;
+  }
+
+  @media (hover: hover) {
+    .l-list:hover .l-row {
+      opacity: 0.42;
+    }
+
+    .l-list:hover .l-row:hover {
+      opacity: 1;
+    }
+  }
+
+  .l-row::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 1px;
+    height: 50%;
+    background: var(--line);
+    transition: height 0.4s ease, background-color 0.3s ease;
+  }
+
+  .l-row:hover::before {
+    height: 100%;
+    background: var(--line-strong);
+  }
+
+  .l-top {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 16px;
+    padding-left: clamp(16px, 2.2vw, 28px);
+    margin-bottom: clamp(18px, 2.6vw, 32px);
+    font-size: 12px;
+    letter-spacing: 0.08em;
+  }
+
+  .l-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 14px;
+  }
+
+  .l-body {
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 1fr) minmax(0, 4fr);
+    align-items: end;
+    gap: 24px;
+    padding-left: clamp(16px, 2.2vw, 28px);
+  }
+
+  .l-title {
+    margin: 0;
+    font-weight: 400;
+    font-size: clamp(28px, 4vw, 50px);
+    line-height: 1.06;
+    letter-spacing: -0.015em;
+    color: var(--ink);
+    transition: opacity 0.25s;
+  }
+
+  .l-body:hover .l-title {
+    opacity: 0.76;
+  }
+
+  .l-media {
+    grid-column: 3;
+    aspect-ratio: 4 / 3;
+    overflow: hidden;
+    background: var(--bg-subtle);
+  }
+
+  .l-media img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+
+  .l-body:hover .l-media img {
+    transform: scale(1.04);
+  }
+
+  @media (max-width: 860px) {
+    .l-body {
+      grid-template-columns: 1fr;
+    }
+
+    .l-media {
+      grid-column: 1;
+    }
   }
 </style>

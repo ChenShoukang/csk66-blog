@@ -10,25 +10,29 @@ for (const p of posts) {
 }
 ---
 
-<Base title="博客" description="所有文章">
+<Base title="WRITING">
   <div class="wrap">
     <header class="page-head">
-      <div class="kicker">// archive · {posts.length} posts</div>
-      <h1>全部文章<span style="color:var(--accent)">.</span></h1>
-      <p>技术笔记、踩坑记录、读书和生活的碎碎念，按年份归档。</p>
-      <label class="filter" hidden={posts.length === 0}>
-        <span class="mono">filter:</span>
-        <input id="filter" type="text" placeholder="标题 / 标签…" autocomplete="off" />
-        <span id="count" class="mono"></span>
-      </label>
+      <div class="head-meta mono">
+        <span class="paren">( <span>WRITING · {String(posts.length).padStart(2, '0')}</span> )</span>
+        {
+          posts.length > 0 && (
+            <label class="filter">
+              <input id="filter" type="text" placeholder="Filter..." autocomplete="off" />
+              <span id="count"></span>
+            </label>
+          )
+        }
+      </div>
+      <h1>WRITING</h1>
     </header>
 
     {
       [...byYear.entries()].map(([year, list]) => (
         <section class="year" data-year>
-          <h2 class="y">
-            {year}
-            <sup class="mono">{list.length}</sup>
+          <h2 class="y mono">
+            <span>{year}</span>
+            <span class="u-g">{list.length}</span>
           </h2>
           <ul>
             {list.map((p) => (
@@ -36,11 +40,10 @@ for (const p of posts) {
                 class="row"
                 data-key={`${p.data.title} ${p.data.tags.join(' ')} ${p.data.summary ?? ''}`.toLowerCase()}
               >
-                <time class="mono">{formatDate(p.data.date).slice(5)}</time>
-                <a href={`/posts/${p.id}`} class="t">
+                <time class="mono u-g">{formatDate(p.data.date).slice(5)}</time>
+                <a href={`/posts/${p.id}`} class="t serif">
                   <span class="hl">{p.data.title}</span>
                 </a>
-                <span class="dots" aria-hidden="true" />
                 <span class="tg">
                   {p.data.tags.slice(0, 2).map((t) => (
                     <a class="tag" href={`/tags/${slugify(t)}`}>
@@ -48,138 +51,127 @@ for (const p of posts) {
                     </a>
                   ))}
                 </span>
-                <span class="rt mono">{readingTime(p.body)} 分钟</span>
+                <span class="rt mono u-g">{readingTime(p.body)}m</span>
               </li>
             ))}
           </ul>
         </section>
       ))
     }
-    {posts.length === 0 && <div class="empty-state mono"><span>¯\_(ツ)_/¯</span><p>这里还空空如也，敬请期待。</p></div>}
-    <p id="none" class="none mono" hidden>¯\_(ツ)_/¯ 没有匹配的文章</p>
+
+    {posts.length === 0 && <div class="empty-state">( EMPTY )</div>}
+    <p id="none" class="none mono" hidden>( NO MATCH )</p>
   </div>
 </Base>
 
 <script>
-  const input = document.getElementById('filter') as HTMLInputElement;
-  const count = document.getElementById('count')!;
-  const none = document.getElementById('none')!;
-  const run = () => {
-    const q = input.value.trim().toLowerCase();
-    let n = 0;
-    document.querySelectorAll<HTMLElement>('[data-year]').forEach((sec) => {
-      let any = false;
-      sec.querySelectorAll<HTMLElement>('.row').forEach((r) => {
-        const ok = !q || r.dataset.key!.includes(q);
-        r.hidden = !ok;
-        if (ok) (any = true), n++;
+  const input = document.getElementById('filter') as HTMLInputElement | null;
+  if (input) {
+    const count = document.getElementById('count')!;
+    const none = document.getElementById('none')!;
+    const run = () => {
+      const q = input.value.trim().toLowerCase();
+      let n = 0;
+      document.querySelectorAll<HTMLElement>('[data-year]').forEach((sec) => {
+        let any = false;
+        sec.querySelectorAll<HTMLElement>('.row').forEach((r) => {
+          const ok = !q || r.dataset.key!.includes(q);
+          r.hidden = !ok;
+          if (ok) {
+            any = true;
+            n++;
+          }
+        });
+        sec.hidden = !any;
       });
-      sec.hidden = !any;
-    });
-    count.textContent = q ? `找到 ${n} 篇` : '';
-    none.hidden = n > 0;
-  };
-  input.addEventListener('input', run);
+      count.textContent = q ? `${n}` : '';
+      none.hidden = n > 0;
+    };
+    input.addEventListener('input', run);
+  }
 </script>
 
 <style>
+  .head-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 20px;
+    font-size: 12px;
+    letter-spacing: 0.08em;
+  }
+
   .filter {
     display: flex;
     align-items: center;
-    gap: 10px;
-    margin-top: 26px;
-    max-width: 520px;
-    padding: 10px 16px;
-    border: 2px solid var(--border);
-    border-radius: 12px;
-    background: var(--card);
-    box-shadow: 4px 4px 0 var(--shadow-c);
-    transition: box-shadow 0.2s;
+    gap: 8px;
+    width: 220px;
+    padding-bottom: 4px;
+    border-bottom: 1px solid var(--line);
+    transition: border-color 0.2s;
   }
 
   .filter:focus-within {
-    box-shadow: 4px 4px 0 var(--shadow-hover);
-  }
-
-  .filter span {
-    color: var(--accent);
-    font-size: 14px;
-  }
-
-  #count {
-    color: var(--muted);
-    white-space: nowrap;
+    border-bottom-color: var(--ink);
   }
 
   .filter input {
     flex: 1;
+    min-width: 0;
     border: none;
     outline: none;
     background: none;
-    font: 16px var(--font-body);
+    font: 13px var(--font-body);
     color: var(--ink);
   }
 
   .year {
     display: grid;
-    grid-template-columns: 140px 1fr;
-    gap: 20px;
+    grid-template-columns: 110px 1fr;
+    gap: 28px;
     margin-bottom: 48px;
-  }
-
-  .filter[hidden],
-  .year[hidden],
-  .row[hidden] {
-    display: none;
   }
 
   .y {
     position: sticky;
-    top: 100px;
+    top: 84px;
     align-self: start;
-    margin: 0;
-    font: 800 48px/1 var(--font-display);
-    letter-spacing: -0.04em;
-    color: transparent;
-    -webkit-text-stroke: 1.5px var(--ink);
-  }
-
-  .y sup {
-    font-size: 13px;
-    color: var(--accent);
-    -webkit-text-stroke: 0;
-    vertical-align: top;
+    margin: 14px 0 0;
+    display: flex;
+    gap: 8px;
+    font-size: 12.5px;
+    font-weight: 400;
+    letter-spacing: 0.1em;
   }
 
   ul {
     list-style: none;
     margin: 0;
     padding: 0;
+    border-top: 1px solid var(--line);
   }
 
   .row {
     display: flex;
     align-items: center;
-    gap: 14px;
-    padding: 12px 0;
-    border-bottom: 1px dashed var(--line);
+    gap: 18px;
+    padding: 16px 4px;
+    border-bottom: 1px solid var(--line);
   }
 
   .row time,
   .rt {
-    font-size: 13px;
-    color: var(--muted);
+    font-size: 12px;
     white-space: nowrap;
   }
 
   .t {
-    font-weight: 600;
-    font-size: 18px;
-  }
-
-  .dots {
     flex: 1;
-    min-width: 20px;
+    min-width: 0;
+    font-size: 22px;
+    font-weight: 400;
   }
 
   .tg {
@@ -190,28 +182,28 @@ for (const p of posts) {
   .none {
     text-align: center;
     color: var(--muted);
-    padding: 40px;
+    padding: 40px 0;
+    font-size: 12.5px;
   }
 
-  @media (max-width: 760px) {
+  @media (max-width: 720px) {
     .year {
       grid-template-columns: 1fr;
-      gap: 6px;
+      gap: 8px;
     }
+
     .y {
       position: static;
-      font-size: 36px;
     }
+
     .row {
       flex-wrap: wrap;
-      gap: 4px 12px;
+      gap: 6px 12px;
     }
+
     .t {
       flex-basis: 100%;
       order: -1;
-    }
-    .dots {
-      display: none;
     }
   }
 </style>

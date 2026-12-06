@@ -15,13 +15,18 @@ const { tag } = Astro.params;
 const { posts } = Astro.props;
 ---
 
-<Base title={`#${tag}`} description={`标签 ${tag} 下的文章`}>
+<Base title={`#${tag}`} description={`标签 ${tag}`}>
   <div class="wrap">
+    <nav class="crumb" aria-label="Breadcrumb">
+      <a href="/blog/">WRITING</a>
+      <span class="sep">/</span>
+      <span>#{tag}</span>
+    </nav>
+
     <header class="page-head">
-      <a href="/blog" class="kicker"><span class="hl">← 全部文章</span></a>
       <h1>#{tag}</h1>
-      <p>{posts.length} 篇文章</p>
     </header>
+
     <div class="list">
       {posts.map((p, i) => <PostCard post={p} index={i} />)}
     </div>
@@ -31,6 +36,6 @@ const { posts } = Astro.props;
 <style>
   .list {
     display: grid;
-    gap: 64px;
+    gap: 20px;
   }
 </style>

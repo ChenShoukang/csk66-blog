@@ -1,10 +1,9 @@
 ---
 import Base from '../layouts/Base.astro';
 import Hero from '../components/Hero.astro';
-import PostCard from '../components/PostCard.astro';
 import { SITE } from '../config';
 import { getPosts, formatDate } from '../utils';
-import { WORK_CATEGORIES, findCategory } from '../data/works';
+import { KOK_DOCS } from '../data/kok-docs';
 import { getCollection } from 'astro:content';
 
 const posts = (await getPosts()).slice(0, SITE.postsPerHome);
@@ -12,403 +11,440 @@ const posts = (await getPosts()).slice(0, SITE.postsPerHome);
 const projects = (
   await getCollection('projects', ({ data }) => import.meta.env.DEV || !data.draft)
 ).sort((a, b) => (b.data.year ?? 0) - (a.data.year ?? 0));
-const projectPreviews = projects.slice(0, 3);
 
 const works = (
   await getCollection('works', ({ data }) => import.meta.env.DEV || !data.draft)
 ).sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
-const workPreviews = works.slice(0, 4);
 
-const workMeta = (id: string) => {
-  const [category, kind] = id.split('/');
-  const cat = findCategory(category);
-  const k = cat?.kinds.find((item) => item.slug === kind);
-  return {
-    categoryName: cat?.name ?? category,
-    kindName: k?.name ?? kind,
-  };
-};
+const stills = works.filter((w) => w.id.startsWith('films/') && !w.data.video && w.data.cover);
+const homeStills = stills.slice(0, 8);
+const album = works.find((w) => w.data.tracks.length > 0);
+const reel = works.find((w) => !!w.data.video);
+const docPageCount = KOK_DOCS.reduce((total, section) => total + section.pages.length, 0) + 1;
 
-const shelfCounts = WORK_CATEGORIES.map((cat) => ({
-  ...cat,
-  count: works.filter((e) => e.id.split('/')[0] === cat.slug).length,
-}));
+const indexRows = [
+  ...projects.slice(0, 3).map((p, i) => ({
+    no: String(i + 1).padStart(2, '0'),
+    sub: p.id === 'kok' ? `APP · ${docPageCount}P DOCS` : `PROJECT · ${p.data.year ?? ''}`,
+    kind: 'TOOL',
+    title: p.data.title,
+    href: `/projects/${p.id}/`,
+    action: 'OPEN',
+    media: p.data.cover ?? (p.id === 'kok' ? '/docs/kok/works-zh.png' : undefined),
+    video: undefined as string | undefined,
+    extraHref: p.id === 'kok' ? '/docs/kok/' : undefined,
+    extraLabel: p.id === 'kok' ? 'DOCS' : undefined,
+  })),
+  ...(album
+    ? [
+        {
+          no: String(Math.min(projects.length, 3) + 1).padStart(2, '0'),
+          sub: `ALBUM · ${String(album.data.tracks.length).padStart(2, '0')} TRACKS`,
+          kind: 'MUSIC',
+          title: album.data.title,
+          href: `/works/${album.id}/`,
+          action: 'LISTEN',
+          media: album.data.cover,
+          video: undefined as string | undefined,
+          extraHref: undefined as string | undefined,
+          extraLabel: undefined as string | undefined,
+        },
+      ]
+    : []),
+  ...(reel
+    ? [
+        {
+          no: String(Math.min(projects.length, 3) + (album ? 2 : 1)).padStart(2, '0'),
+          sub: 'REEL · 2026',
+          kind: 'FILM',
+          title: reel.data.title,
+          href: `/works/${reel.id}/`,
+          action: 'WATCH',
+          media: reel.data.poster ?? reel.data.cover,
+          video: reel.data.video,
+          extraHref: undefined as string | undefined,
+          extraLabel: undefined as string | undefined,
+        },
+      ]
+    : []),
+];
 ---
 
 <Base>
   <Hero />
 
-  <section id="latest" class="wrap home-section">
-    <div class="head reveal">
-      <h2>最新文章</h2>
-      <a href="/blog" class="all mono"><span class="hl">查看全部</span> →</a>
+  <!-- SELECTED：L 形细线作品/项目索引（悬停同行聚焦 + 视频画框内静音预览） -->
+  <section class="wrap section">
+    <div class="sec-head mono">
+      <div class="sec-left">
+        <span>SELECTED</span>
+        <span class="paren">( <span>{String(indexRows.length).padStart(2, '0')}</span> )</span>
+      </div>
+      <a href="/works/" class="sec-link"><span class="hl">ALL WORK</span> →</a>
     </div>
 
-    <div class="pane" data-pane="posts">
-      {posts.length ? posts.map((p, i) => <PostCard post={p} index={i} />) : <div class="empty-state mono"><span>¯\_(ツ)_/¯</span><p>还没有文章，第一篇正在路上…</p></div>}
+    <div class="l-list">
+      {indexRows.map((row) => (
+        <article class="l-row reveal">
+          <div class="l-top mono">
+            <div class="l-meta">
+              <span class="l-no">{row.no}</span>
+              <span class="u-g">{row.sub}</span>
+              <span class="l-kind">{row.kind}</span>
+            </div>
+            <div class="l-acts">
+              {row.extraHref && row.extraLabel && (
+                <a href={row.extraHref} class="act-link"><span class="hl">{row.extraLabel}</span></a>
+              )}
+              <a href={row.href} class="act-link"><span class="hl">{row.action}</span> →</a>
+            </div>
+          </div>
+
+          <a href={row.href} class="l-body" data-hover-video={row.video ? 'true' : undefined}>
+            <h2 class="l-title serif">{row.title}</h2>
+            <div class="l-media">
+              {row.video ? (
+                <video src={row.video} poster={row.media} muted loop playsinline preload="metadata" />
+              ) : (
+                row.media && <img src={row.media} alt={row.title} loading="lazy" />
+              )}
+            </div>
+          </a>
+        </article>
+      ))}
     </div>
   </section>
 
-  <section id="projects" class="wrap home-section">
-    <div class="head reveal">
-      <h2>项目</h2>
-      <a href="/projects" class="all mono"><span class="hl">查看全部</span> →</a>
-    </div>
+  <!-- STILLS：大画幅 2 列静帧展陈 -->
+  {
+    homeStills.length > 0 && (
+      <section class="wrap section">
+        <div class="sec-head mono">
+          <div class="sec-left">
+            <span>STILLS</span>
+            <span class="paren">( <span>{String(stills.length).padStart(2, '0')}</span> )</span>
+          </div>
+          <a href="/works/films/" class="sec-link"><span class="hl">FILM ARCHIVE</span> →</a>
+        </div>
 
-    {
-      projectPreviews.length ? (
-        <div class="project-grid">
-          {projectPreviews.map((p, i) => (
-            <a class="proj reveal" href={`/projects/${p.id}/`}>
-              <div class="proj-top mono">
-                <span class="no">{String(i + 1).padStart(2, '0')}</span>
-                {p.data.year && <span>{p.data.year}</span>}
+        <div class="still-grid">
+          {homeStills.map((s, i) => (
+            <a href={`/works/${s.id}/`} class="still-card reveal">
+              <div class="still-img">
+                <img src={s.data.cover} alt={s.data.title} loading="lazy" />
               </div>
-              <h3>{p.data.title}</h3>
-              <p>{p.data.desc}</p>
-              {p.data.tech.length > 0 && (
-                <div class="tech">
-                  {p.data.tech.slice(0, 5).map((t) => (
-                    <span class="tag">{t}</span>
-                  ))}
-                </div>
-              )}
-              <div class="more mono">
-                查看详情 <span class="go">→</span>
+              <div class="still-cap mono">
+                <span class="u-g">{String(i + 1).padStart(2, '0')}</span>
+                <span class="still-name">{s.data.title}</span>
+                <time class="u-g">{formatDate(s.data.date).slice(5)}</time>
               </div>
             </a>
           ))}
         </div>
-      ) : (
-        <div class="empty-state mono">
-          <span>¯\_(ツ)_/¯</span>
-          <p>还没有项目，正在动手做。</p>
+      </section>
+    )
+  }
+
+  {
+    posts.length > 0 && (
+      <section class="wrap section">
+        <div class="sec-head mono">
+          <div class="sec-left">
+            <span>WRITING</span>
+            <span class="paren">( <span>{String(posts.length).padStart(2, '0')}</span> )</span>
+          </div>
+          <a href="/blog/" class="sec-link"><span class="hl">ALL</span> →</a>
         </div>
-      )
-    }
-  </section>
 
-  <section id="works" class="wrap home-section">
-    <div class="head reveal">
-      <h2>作品</h2>
-      <a href="/works" class="all mono"><span class="hl">查看全部</span> →</a>
-    </div>
-
-    <div class="shelf-links mono">
-      {shelfCounts.map((cat) => (
-        <a href={`/works/${cat.slug}/`}>
-          {cat.name} <span class="count">{cat.count} {cat.unit}</span>
-        </a>
-      ))}
-    </div>
-
-    {
-      workPreviews.length ? (
-        <div class="work-list">
-          {workPreviews.map((w) => {
-            const { categoryName, kindName } = workMeta(w.id);
-            return (
-              <a class="work-row reveal" href={`/works/${w.id}/`}>
-                {w.data.cover ? (
-                  <img class="thumb" src={w.data.cover} alt="" loading="lazy" />
-                ) : (
-                  <span class="thumb thumb-empty mono">{categoryName}</span>
-                )}
-                <span class="work-title">
-                  <b>{w.data.title}</b>
-                  <span>{w.data.summary ?? `${categoryName} · ${kindName}`}</span>
-                </span>
-                <span class="work-meta mono">
-                  {categoryName} · {kindName} · {formatDate(w.data.date)}
-                </span>
+        <ul class="w-list">
+          {posts.map((p) => (
+            <li class="reveal">
+              <a href={`/posts/${p.id}`}>
+                <time class="mono u-g">{formatDate(p.data.date)}</time>
+                <span class="w-title serif">{p.data.title}</span>
+                <span class="mono w-go">READ →</span>
               </a>
-            );
-          })}
-        </div>
-      ) : (
-        <div class="empty-state mono">
-          <span>¯\_(ツ)_/¯</span>
-          <p>还没有作品，慢慢来。</p>
-        </div>
-      )
-    }
-  </section>
-
-  <section id="docs" class="wrap home-section">
-    <div class="head reveal">
-      <h2>文档</h2>
-      <a href="/docs" class="all mono"><span class="hl">查看全部</span> →</a>
-    </div>
-
-    <div class="doc-grid">
-      <a class="doc reveal" href="/docs/kok/">
-        <div class="doc-top mono">
-          <span class="no">01</span>
-          <span>kok</span>
-        </div>
-        <h3>kok 帮助中心</h3>
-        <p>kok 的完整介绍与操作手册：入门、Agent、我的作品、资料库、设置和参考。</p>
-        <div class="more mono">
-          打开文档 <span class="go">→</span>
-        </div>
-      </a>
-    </div>
-  </section>
+            </li>
+          ))}
+        </ul>
+      </section>
+    )
+  }
 </Base>
 
+<script>
+  // 悬停在带视频缩略图的行上时，画框内静音自动预览
+  document.querySelectorAll<HTMLElement>('[data-hover-video]').forEach((el) => {
+    const vid = el.querySelector('video');
+    if (!vid) return;
+    el.addEventListener('pointerenter', () => {
+      vid.play().catch(() => {});
+    });
+    el.addEventListener('pointerleave', () => {
+      vid.pause();
+    });
+  });
+</script>
+
 <style>
-  .home-section {
-    padding-top: 64px;
+  .section {
+    padding-top: clamp(44px, 6vw, 88px);
   }
 
-  .head {
+  .section + .section {
+    padding-top: clamp(72px, 9vw, 128px);
+  }
+
+  .sec-head {
     display: flex;
     align-items: baseline;
     justify-content: space-between;
-    padding-bottom: 20px;
-    margin-bottom: 44px;
-    border-bottom: 2px solid var(--border);
-  }
-
-  h2 {
-    margin: 0;
-    font: 700 clamp(30px, 5vw, 44px) var(--font-display);
-    letter-spacing: -0.03em;
-  }
-
-  .all {
-    font-size: 14px;
-    font-weight: 600;
-  }
-
-  .pane {
-    display: grid;
-    gap: 72px;
-  }
-
-  /* 项目卡片 */
-  .project-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-    gap: 24px;
-  }
-
-  .proj {
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-    padding: 24px;
-    border: 2px solid var(--border);
-    border-radius: var(--radius);
-    background: var(--card);
-    box-shadow: 5px 5px 0 var(--shadow-c);
-    transition: transform 0.2s, box-shadow 0.2s;
-  }
-
-  .proj:hover {
-    transform: translate(-2px, -2px);
-    box-shadow: 8px 8px 0 var(--shadow-hover);
-  }
-
-  .proj-top {
-    display: flex;
-    justify-content: space-between;
-    font-size: 12px;
-    color: var(--muted);
-  }
-
-  .no {
-    color: var(--accent);
-    font-weight: 700;
-  }
-
-  .proj h3 {
-    margin: 0;
-    font: 700 22px var(--font-display);
-    letter-spacing: -0.02em;
-  }
-
-  .proj p {
-    margin: 0;
-    font-size: 14.5px;
-    line-height: 1.7;
-    color: var(--ink-2);
-  }
-
-  .tech {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-  }
-
-  .tech .tag {
-    font-size: 12px;
-    padding: 2px 9px;
-    border-width: 1.5px;
-  }
-
-  .more {
-    margin-top: auto;
-    padding-top: 8px;
-    font-size: 13px;
-    font-weight: 600;
-    color: var(--accent);
-  }
-
-  .go {
-    display: inline-block;
-    transition: transform 0.2s;
-  }
-
-  .proj:hover .go,
-  .doc:hover .go {
-    transform: translateX(4px);
-  }
-
-  /* 作品列表 */
-  .shelf-links {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 10px;
-    margin-bottom: 22px;
-    font-size: 13px;
-  }
-
-  .shelf-links a {
-    display: inline-flex;
-    align-items: baseline;
-    gap: 7px;
-    padding: 6px 14px;
-    border: 1.5px solid var(--line);
-    border-radius: 999px;
-    color: var(--ink-2);
-    transition: border-color 0.2s, color 0.2s, transform 0.2s;
-  }
-
-  .shelf-links a:hover {
-    color: var(--accent);
-    border-color: var(--accent);
-    transform: translateY(-1px);
-  }
-
-  .shelf-links .count {
-    color: var(--muted);
-    font-size: 12px;
-  }
-
-  .work-list {
-    border-top: 1.5px dashed var(--line);
-  }
-
-  .work-row {
-    display: flex;
-    align-items: center;
     gap: 16px;
-    padding: 16px 10px;
-    border-bottom: 1.5px dashed var(--line);
+    margin-bottom: 28px;
+    font-size: 12px;
+    letter-spacing: 0.12em;
+  }
+
+  .sec-left {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
     color: var(--ink);
-    transition: padding-left 0.18s, background 0.18s;
   }
 
-  .work-row:hover {
-    padding-left: 18px;
-    background: color-mix(in srgb, var(--ink) 4%, transparent);
-  }
-
-  .thumb {
-    flex: none;
-    width: 52px;
-    height: 52px;
-    object-fit: cover;
-    border: 1.5px solid var(--border);
-    border-radius: 8px;
-  }
-
-  .thumb-empty {
-    display: grid;
-    place-items: center;
-    background: var(--paper-2);
+  .sec-link {
     color: var(--muted);
-    font: 700 12px var(--font-mono);
+    transition: color 0.2s;
   }
 
-  .work-title {
-    display: grid;
-    gap: 4px;
-    flex: 1;
-    min-width: 0;
+  .sec-link:hover {
+    color: var(--ink);
   }
 
-  .work-title b {
-    font: 600 17px var(--font-display);
-    letter-spacing: -0.01em;
-  }
-
-  .work-title span {
-    font-size: 13px;
-    color: var(--muted);
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-
-  .work-meta {
-    flex: none;
-    font-size: 12.5px;
-    color: var(--muted);
-  }
-
-  /* 文档卡片 */
-  .doc-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-    gap: 24px;
-  }
-
-  .doc {
+  /* L 形细线索引 + 悬停聚焦 */
+  .l-list {
     display: flex;
     flex-direction: column;
-    gap: 10px;
-    padding: 24px;
-    border: 2px solid var(--border);
-    border-radius: var(--radius);
-    background: var(--card);
-    box-shadow: 5px 5px 0 var(--shadow-c);
-    transition: transform 0.2s, box-shadow 0.2s;
+    gap: clamp(32px, 4.5vw, 56px);
   }
 
-  .doc:hover {
-    transform: translate(-2px, -2px);
-    box-shadow: 8px 8px 0 var(--shadow-hover);
+  .l-row {
+    position: relative;
+    border-top: 1px solid var(--line);
+    padding-top: 16px;
+    transition: opacity 0.3s ease;
   }
 
-  .doc-top {
-    display: flex;
-    justify-content: space-between;
-    font-size: 12px;
-    color: var(--muted);
-  }
-
-  .doc h3 {
-    margin: 0;
-    font: 700 21px var(--font-display);
-    letter-spacing: -0.02em;
-  }
-
-  .doc p {
-    margin: 0;
-    font-size: 14.5px;
-    line-height: 1.7;
-    color: var(--ink-2);
-  }
-
-  @media (max-width: 640px) {
-    .work-meta {
-      display: none;
+  @media (hover: hover) {
+    .l-list:hover .l-row {
+      opacity: 0.42;
     }
 
-    .work-title span {
-      white-space: normal;
+    .l-list:hover .l-row:hover {
+      opacity: 1;
+    }
+  }
+
+  .l-row::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 1px;
+    height: 44%;
+    background: var(--line);
+    transition: height 0.35s ease, background-color 0.3s ease;
+  }
+
+  .l-row:hover::before {
+    height: 100%;
+    background: var(--line-strong);
+  }
+
+  .l-top {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 16px;
+    padding-left: clamp(16px, 2vw, 26px);
+    margin-bottom: clamp(14px, 2vw, 24px);
+    font-size: 11.5px;
+    letter-spacing: 0.08em;
+  }
+
+  .l-meta,
+  .l-acts {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 14px;
+  }
+
+  .l-no {
+    color: var(--ink);
+  }
+
+  .l-kind {
+    color: var(--muted);
+    opacity: 0.7;
+  }
+
+  .act-link {
+    color: var(--muted);
+    transition: color 0.2s;
+  }
+
+  .act-link:hover {
+    color: var(--ink);
+  }
+
+  .l-body {
+    display: grid;
+    grid-template-columns: minmax(0, 6fr) minmax(0, 2fr) minmax(0, 4fr);
+    align-items: end;
+    gap: 24px;
+    padding-left: clamp(16px, 2vw, 26px);
+  }
+
+  .l-title {
+    margin: 0;
+    font-weight: 400;
+    font-size: clamp(32px, 4.4vw, 56px);
+    line-height: 1.06;
+    letter-spacing: -0.015em;
+    color: var(--ink);
+  }
+
+  .l-media {
+    grid-column: 3;
+    aspect-ratio: 16 / 10;
+    overflow: hidden;
+    background: var(--bg-subtle);
+    border: 1px solid var(--line);
+  }
+
+  .l-media img,
+  .l-media video {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: transform 0.65s cubic-bezier(0.2, 0.7, 0.2, 1), filter 0.35s ease;
+  }
+
+  :global(:root.dark) .l-media img {
+    filter: brightness(0.92);
+  }
+
+  .l-body:hover .l-media img,
+  .l-body:hover .l-media video {
+    transform: scale(1.035);
+    filter: brightness(1);
+  }
+
+  /* 2 列大画幅静帧画廊 */
+  .still-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: clamp(24px, 3.2vw, 44px) clamp(20px, 2.8vw, 36px);
+  }
+
+  .still-card {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .still-img {
+    aspect-ratio: 16 / 11;
+    overflow: hidden;
+    background: var(--bg-subtle);
+    border: 1px solid var(--line);
+    transition: border-color 0.3s ease;
+  }
+
+  .still-card:hover .still-img {
+    border-color: var(--line-strong);
+  }
+
+  .still-img img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.75s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+
+  .still-card:hover .still-img img {
+    transform: scale(1.035);
+  }
+
+  .still-cap {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+    font-size: 12px;
+    letter-spacing: 0.05em;
+  }
+
+  .still-name {
+    flex: 1;
+    font-family: var(--font-body);
+    font-size: 14px;
+    color: var(--ink);
+    transition: color 0.2s;
+  }
+
+  .still-card:hover .still-name {
+    color: var(--muted);
+  }
+
+  /* 文章行 */
+  .w-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    border-top: 1px solid var(--line);
+  }
+
+  .w-list a {
+    display: flex;
+    align-items: baseline;
+    gap: 24px;
+    padding: 16px 0;
+    border-bottom: 1px solid var(--line);
+    transition: padding-left 0.2s;
+  }
+
+  .w-list a:hover {
+    padding-left: 8px;
+  }
+
+  .w-title {
+    flex: 1;
+    font-size: 21px;
+    font-weight: 400;
+  }
+
+  .w-go {
+    font-size: 11.5px;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+  }
+
+  @media (max-width: 860px) {
+    .l-body {
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+
+    .l-media {
+      grid-column: 1;
+    }
+  }
+
+  @media (max-width: 680px) {
+    .still-grid {
+      grid-template-columns: 1fr;
     }
   }
 </style>

@@ -1,4 +1,4 @@
-<!-- 夜空背景：纯黑底 + 稀疏的星星 + 偶尔划过的流星（仅深色模式显示） -->
+<!-- 属于你自己的夜空：#080808 深空 + 稀疏微光星辰 + 偶尔划过的流星（仅深色模式） -->
 <div class="sky" aria-hidden="true">
   <canvas id="sky-canvas"></canvas>
 </div>
@@ -32,11 +32,12 @@
   type Meteor = { x: number; y: number; vx: number; vy: number; life: number };
   let stars: Star[] = [];
   let meteors: Meteor[] = [];
-  let W = 0, H = 0;
-  let nextMeteor = performance.now() + 2500;
+  let W = 0,
+    H = 0;
+  let nextMeteor = performance.now() + 5000;
   let raf = 0;
 
-  const TINTS = ['255,255,255', '235,240,255', '200,220,255', '255,244,235'];
+  const TINTS = ['255,255,255', '232,238,255', '196,216,255'];
   const isDark = () => document.documentElement.classList.contains('dark');
 
   function build() {
@@ -47,16 +48,16 @@
     canvas.style.width = W + 'px';
     canvas.style.height = H + 'px';
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    const n = Math.round((W * H) / 8000);
+    const n = Math.min(115, Math.max(45, Math.round((W * H) / 14000)));
     stars = Array.from({ length: n }, () => {
       const depth = Math.random();
       return {
         x: Math.random() * W,
         y: Math.random() * H,
-        r: 0.25 + depth * depth * 1.4,
+        r: 0.3 + depth * depth * 1.15,
         depth,
         phase: Math.random() * Math.PI * 2,
-        speed: 0.6 + Math.random() * 2,
+        speed: 0.35 + Math.random() * 1.1,
         tint: TINTS[(Math.random() * TINTS.length) | 0],
       };
     });
@@ -68,33 +69,25 @@
     const sy = scrollY;
 
     for (const s of stars) {
-      // 越近的星星视差越大，滚动时有纵深感
-      // 整片星空缓慢漂移（越近越快），滚动时再叠加一点视差
-      const x = (((s.x - (calm ? 0 : t) * (2 + s.depth * 7)) % W) + W) % W;
-      const y = (((s.y - (calm ? 0 : t) * (0.6 + s.depth * 2) - sy * s.depth * 0.15) % H) + H) % H;
-      const tw = calm ? 0.8 : 0.55 + 0.45 * Math.sin(t * s.speed + s.phase);
-      ctx.globalAlpha = tw * (0.35 + s.depth * 0.65);
+      const x = (((s.x - (calm ? 0 : t) * (0.9 + s.depth * 3.2)) % W) + W) % W;
+      const y = (((s.y - (calm ? 0 : t) * (0.25 + s.depth * 0.9) - sy * s.depth * 0.1) % H) + H) % H;
+      const tw = calm ? 0.8 : 0.58 + 0.42 * Math.sin(t * s.speed + s.phase);
+      ctx.globalAlpha = tw * (0.18 + s.depth * 0.45);
       ctx.fillStyle = `rgb(${s.tint})`;
       ctx.beginPath();
       ctx.arc(x, y, s.r, 0, Math.PI * 2);
       ctx.fill();
-      // 最亮的几颗加一点十字光芒
-      if (s.r > 1.35 && tw > 0.85) {
-        ctx.globalAlpha = (tw - 0.85) * 3;
-        ctx.fillRect(x - s.r * 4, y - 0.4, s.r * 8, 0.8);
-        ctx.fillRect(x - 0.4, y - s.r * 4, 0.8, s.r * 8);
-      }
     }
 
     if (!calm) {
       if (now > nextMeteor && meteors.length === 0) {
-        nextMeteor = now + 4000 + Math.random() * 7000;
+        nextMeteor = now + 7000 + Math.random() * 10000;
         const fromLeft = Math.random() < 0.5;
         meteors.push({
-          x: fromLeft ? Math.random() * W * 0.5 : W * 0.5 + Math.random() * W * 0.5,
+          x: fromLeft ? Math.random() * W * 0.45 : W * 0.55 + Math.random() * W * 0.45,
           y: Math.random() * H * 0.35,
-          vx: (fromLeft ? 1 : -1) * (7 + Math.random() * 4),
-          vy: 3 + Math.random() * 2,
+          vx: (fromLeft ? 1 : -1) * (5.5 + Math.random() * 3),
+          vy: 2.2 + Math.random() * 1.4,
           life: 1,
         });
       }
@@ -102,18 +95,18 @@
         const m = meteors[i];
         m.x += m.vx;
         m.y += m.vy;
-        m.life -= 0.012;
+        m.life -= 0.015;
         if (m.life <= 0) {
           meteors.splice(i, 1);
           continue;
         }
-        const tail = 14;
+        const tail = 16;
         const g = ctx.createLinearGradient(m.x, m.y, m.x - m.vx * tail, m.y - m.vy * tail);
-        g.addColorStop(0, `rgba(220,235,255,${m.life})`);
-        g.addColorStop(1, 'rgba(220,235,255,0)');
+        g.addColorStop(0, `rgba(215,230,255,${m.life * 0.65})`);
+        g.addColorStop(1, 'rgba(215,230,255,0)');
         ctx.globalAlpha = 1;
         ctx.strokeStyle = g;
-        ctx.lineWidth = 1.6;
+        ctx.lineWidth = 1.2;
         ctx.beginPath();
         ctx.moveTo(m.x, m.y);
         ctx.lineTo(m.x - m.vx * tail, m.y - m.vy * tail);
@@ -125,7 +118,6 @@
 
   function loop(now: number) {
     raf = 0;
-    // 切到浅色主题或标签页不可见时停下，不用一直空转
     if (document.hidden || !isDark()) return;
     paint(now);
     raf = requestAnimationFrame(loop);
@@ -134,7 +126,6 @@
   function start() {
     if (raf || document.hidden || !isDark()) return;
     if (calm) {
-      // 系统开了「减少动态效果」：只画一帧静止星空
       paint(performance.now());
       return;
     }

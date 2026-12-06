@@ -1,107 +1,153 @@
 ---
 import Base from '../../layouts/Base.astro';
 import { KOK_DOCS } from '../../data/kok-docs';
+
+const pageCount = KOK_DOCS.reduce((total, section) => total + section.pages.length, 0) + 1;
 ---
 
-<Base title="文档" description="kok 的完整帮助中心与产品介绍。">
+<Base title="DOCS">
   <div class="wrap">
     <header class="page-head">
-      <div class="kicker">// docs</div>
-      <h1>文档<span style="color:var(--accent)">.</span></h1>
-      <p>项目手册、帮助中心与长期维护的说明文档。</p>
+      <div class="head-meta mono">
+        <span class="paren">( <span>DOCS</span> )</span>
+      </div>
+      <h1>DOCS</h1>
     </header>
 
-    <div class="grid">
-      <a class="doc-card" href="/docs/kok/">
-        <div class="doc-top mono">
-          <span>kok</span>
-          <span>{KOK_DOCS.reduce((total, section) => total + section.pages.length, 0) + 1} 页</span>
+    <article class="l-row reveal">
+      <div class="l-top mono">
+        <div class="l-meta">
+          <span>01</span>
+          <span class="paren">( <span>KOK · {pageCount} PAGES</span> )</span>
         </div>
-        <h2>kok 帮助中心</h2>
-        <p>本地优先的个人 AI Agent 工作台：安装、三个区域（Agent / 我的作品 / 资料库）、设置与参考。</p>
-        <div class="doc-groups mono">
-          {KOK_DOCS.map((section) => (
-            <span>{section.title}</span>
-          ))}
+        <a href="/docs/kok/" class="paren">( <span>OPEN →</span> )</a>
+      </div>
+
+      <a href="/docs/kok/" class="l-body">
+        <div class="l-left">
+          <h2 class="l-title serif">kok 帮助中心</h2>
+          <div class="groups">
+            {KOK_DOCS.map((section) => (
+              <span class="tag">{section.title}</span>
+            ))}
+          </div>
         </div>
-        <div class="more mono">打开帮助中心 <span class="go">→</span></div>
+        <div class="l-media">
+          <img src="/docs/kok/library-en.png" alt="kok 帮助中心" loading="lazy" />
+        </div>
       </a>
-    </div>
+    </article>
   </div>
 </Base>
 
 <style>
-  .grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-    gap: 28px;
+  .head-meta {
+    margin-bottom: 20px;
+    font-size: 12px;
+    letter-spacing: 0.08em;
   }
 
-  .doc-card {
+  .l-row {
+    position: relative;
+    border-top: 1px solid var(--line);
+    padding-top: 16px;
+  }
+
+  .l-row::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 1px;
+    height: 55%;
+    background: var(--line);
+    transition: height 0.4s ease, background-color 0.3s ease;
+  }
+
+  .l-row:hover::before {
+    height: 100%;
+    background: var(--line-strong);
+  }
+
+  .l-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 16px;
+    padding-left: clamp(16px, 2.2vw, 28px);
+    margin-bottom: clamp(20px, 3vw, 36px);
+    font-size: 12px;
+    letter-spacing: 0.08em;
+  }
+
+  .l-meta {
+    display: flex;
+    align-items: baseline;
+    gap: 14px;
+  }
+
+  .l-body {
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 1fr) minmax(0, 4fr);
+    align-items: end;
+    gap: 24px;
+    padding-left: clamp(16px, 2.2vw, 28px);
+  }
+
+  .l-left {
     display: flex;
     flex-direction: column;
-    gap: 10px;
-    padding: 24px;
-    border: 2px solid var(--border);
-    border-radius: var(--radius);
-    background: var(--card);
-    box-shadow: 5px 5px 0 var(--shadow-c);
-    transition: transform 0.2s, box-shadow 0.2s;
+    gap: 16px;
   }
 
-  .doc-card:hover {
-    transform: translate(-2px, -2px);
-    box-shadow: 8px 8px 0 var(--shadow-hover);
-  }
-
-  .doc-top {
-    display: flex;
-    justify-content: space-between;
-    font-size: 12px;
-    color: var(--muted);
-  }
-
-  .doc-card h2 {
+  .l-title {
     margin: 0;
-    font: 700 24px var(--font-display);
-    letter-spacing: -0.01em;
+    font-weight: 400;
+    font-size: clamp(30px, 4vw, 50px);
+    line-height: 1.08;
   }
 
-  .doc-card p {
-    margin: 0;
-    color: var(--ink-2);
-    font-size: 15px;
-    line-height: 1.65;
-  }
-
-  .doc-groups {
+  .groups {
     display: flex;
     flex-wrap: wrap;
     gap: 6px;
-    margin-top: 4px;
-    font-size: 12px;
-    color: var(--muted);
   }
 
-  .doc-groups span {
-    padding: 1px 8px;
-    border: 1.5px solid var(--line);
-    border-radius: 999px;
+  .l-media {
+    grid-column: 3;
+    aspect-ratio: 16 / 10;
+    overflow: hidden;
+    background: var(--bg-subtle);
+    border: 1px solid var(--line);
   }
 
-  .more {
-    margin-top: auto;
-    padding-top: 8px;
-    color: var(--accent);
-    font-size: 13px;
+  :global(:root.dark) .l-media img {
+    filter: brightness(0.9);
   }
 
-  .more .go {
-    display: inline-block;
-    transition: transform 0.25s;
+  :global(:root.dark) .l-body:hover .l-media img {
+    filter: brightness(1);
   }
 
-  .doc-card:hover .go {
-    transform: translateX(4px);
+  .l-media img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1), filter 0.35s ease;
+  }
+
+  .l-body:hover .l-media img {
+    transform: scale(1.04);
+  }
+
+  @media (max-width: 860px) {
+    .l-body {
+      grid-template-columns: 1fr;
+    }
+
+    .l-media {
+      grid-column: 1;
+    }
   }
 </style>
