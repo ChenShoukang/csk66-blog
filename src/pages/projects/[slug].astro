@@ -10,6 +10,7 @@ export async function getStaticPaths() {
 const { entry } = Astro.props;
 const { Content } = await render(entry);
 const { title, desc, tech, year, link, repo, cover } = entry.data;
+const docsHref = entry.id === 'kok' ? '/docs/kok/' : entry.id === 'blok' ? '/docs/blok/' : undefined;
 ---
 
 <Base title={title} description={desc}>
@@ -24,8 +25,8 @@ const { title, desc, tech, year, link, repo, cover } = entry.data;
       <div class="meta-bar mono">
         <span class="paren">( <span>PROJECT{year ? ` · ${year}` : ''}</span> )</span>
         <div class="ext-links">
-          {entry.id === 'kok' && (
-            <a href="/docs/kok/" class="paren">( <span>DOCS →</span> )</a>
+          {docsHref && (
+            <a href={docsHref} class="paren">( <span>DOCS →</span> )</a>
           )}
           {repo && (
             <a href={repo} target="_blank" rel="noreferrer" class="paren">( <span>GITHUB ↗</span> )</a>

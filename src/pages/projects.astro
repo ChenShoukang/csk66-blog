@@ -1,12 +1,24 @@
 ---
 import Base from '../layouts/Base.astro';
+import { BLOK_DOCS } from '../data/blok-docs';
 import { KOK_DOCS } from '../data/kok-docs';
 import { getCollection } from 'astro:content';
 
 const projects = (await getCollection('projects', ({ data }) => import.meta.env.DEV || !data.draft)).sort(
   (a, b) => (b.data.year ?? 0) - (a.data.year ?? 0),
 );
-const docPageCount = KOK_DOCS.reduce((total, section) => total + section.pages.length, 0) + 1;
+const projectDocs: Record<string, { count: number; href: string; fallbackCover: string }> = {
+  kok: {
+    count: KOK_DOCS.reduce((total, section) => total + section.pages.length, 0) + 1,
+    href: '/docs/kok/',
+    fallbackCover: '/docs/kok/works-zh.png',
+  },
+  blok: {
+    count: BLOK_DOCS.reduce((total, section) => total + section.pages.length, 0) + 1,
+    href: '/docs/blok/',
+    fallbackCover: '/docs/blok/preview-dark.png',
+  },
+};
 ---
 
 <Base title="PROJECTS">
@@ -24,17 +36,18 @@ const docPageCount = KOK_DOCS.reduce((total, section) => total + section.pages.l
       ) : (
         <div class="l-list">
           {projects.map((p, i) => {
-            const media = p.data.cover ?? (p.id === 'kok' ? '/docs/kok/works-zh.png' : undefined);
+            const doc = projectDocs[p.id];
+            const media = p.data.cover ?? doc?.fallbackCover;
             return (
               <article class="l-row reveal">
                 <div class="l-top mono">
                   <div class="l-meta">
                     <span>{String(i + 1).padStart(2, '0')}</span>
-                    <span class="paren">( <span>{p.data.year ?? '2026'}{p.id === 'kok' ? ` · ${docPageCount}P DOCS` : ''}</span> )</span>
+                    <span class="paren">( <span>{p.data.year ?? '2026'}{doc ? ` · ${doc.count}P DOCS` : ''}</span> )</span>
                   </div>
                   <div class="l-links">
-                    {p.id === 'kok' && (
-                      <a href="/docs/kok/" class="paren">( <span>DOCS</span> )</a>
+                    {doc && (
+                      <a href={doc.href} class="paren">( <span>DOCS</span> )</a>
                     )}
                     <a href={`/projects/${p.id}/`} class="paren">( <span>OPEN →</span> )</a>
                   </div>

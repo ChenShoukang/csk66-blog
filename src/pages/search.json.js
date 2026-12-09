@@ -40,12 +40,14 @@ export async function GET() {
   }));
 
   const docs = (await getCollection('docs', ({ data }) => !data.draft)).map((entry) => {
-    const slug = entry.id.replace(/^kok\//, '');
+    const book = entry.id.startsWith('blok') ? 'blok' : 'kok';
+    const isHome = entry.id === book;
+    const slug = isHome ? '' : entry.id.slice(book.length + 1);
     return {
       title: entry.data.title,
-      url: entry.id === 'kok' ? '/docs/kok/' : `/docs/kok/${slug}/`,
+      url: isHome ? `/docs/${book}/` : `/docs/${book}/${slug}/`,
       type: 'DOC',
-      tags: ['kok', '帮助中心'],
+      tags: book === 'blok' ? ['blok', 'Obsidian', '使用手册'] : ['kok', '帮助中心'],
       summary: entry.data.description ?? '',
       date: '',
     };

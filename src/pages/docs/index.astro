@@ -1,8 +1,28 @@
 ---
 import Base from '../../layouts/Base.astro';
+import { BLOK_DOCS } from '../../data/blok-docs';
 import { KOK_DOCS } from '../../data/kok-docs';
 
-const pageCount = KOK_DOCS.reduce((total, section) => total + section.pages.length, 0) + 1;
+const books = [
+  {
+    no: '01',
+    code: 'BLOK',
+    title: 'blok 使用手册',
+    href: '/docs/blok/',
+    pageCount: BLOK_DOCS.reduce((total, section) => total + section.pages.length, 0) + 1,
+    sections: BLOK_DOCS,
+    cover: '/docs/blok/preview-dark.png',
+  },
+  {
+    no: '02',
+    code: 'KOK',
+    title: 'kok 帮助中心',
+    href: '/docs/kok/',
+    pageCount: KOK_DOCS.reduce((total, section) => total + section.pages.length, 0) + 1,
+    sections: KOK_DOCS,
+    cover: '/docs/kok/library-en.png',
+  },
+];
 ---
 
 <Base title="DOCS">
@@ -14,29 +34,33 @@ const pageCount = KOK_DOCS.reduce((total, section) => total + section.pages.leng
       <h1>DOCS</h1>
     </header>
 
-    <article class="l-row reveal">
-      <div class="l-top mono">
-        <div class="l-meta">
-          <span>01</span>
-          <span class="paren">( <span>KOK · {pageCount} PAGES</span> )</span>
-        </div>
-        <a href="/docs/kok/" class="paren">( <span>OPEN →</span> )</a>
-      </div>
-
-      <a href="/docs/kok/" class="l-body">
-        <div class="l-left">
-          <h2 class="l-title serif">kok 帮助中心</h2>
-          <div class="groups">
-            {KOK_DOCS.map((section) => (
-              <span class="tag">{section.title}</span>
-            ))}
+    <div class="l-list">
+      {books.map((book) => (
+        <article class="l-row reveal">
+          <div class="l-top mono">
+            <div class="l-meta">
+              <span>{book.no}</span>
+              <span class="paren">( <span>{book.code} · {book.pageCount} PAGES</span> )</span>
+            </div>
+            <a href={book.href} class="paren">( <span>OPEN →</span> )</a>
           </div>
-        </div>
-        <div class="l-media">
-          <img src="/docs/kok/library-en.png" alt="kok 帮助中心" loading="lazy" />
-        </div>
-      </a>
-    </article>
+
+          <a href={book.href} class="l-body">
+            <div class="l-left">
+              <h2 class="l-title serif">{book.title}</h2>
+              <div class="groups">
+                {book.sections.map((section) => (
+                  <span class="tag">{section.title}</span>
+                ))}
+              </div>
+            </div>
+            <div class="l-media">
+              <img src={book.cover} alt={book.title} loading="lazy" />
+            </div>
+          </a>
+        </article>
+      ))}
+    </div>
   </div>
 </Base>
 
@@ -45,6 +69,12 @@ const pageCount = KOK_DOCS.reduce((total, section) => total + section.pages.leng
     margin-bottom: 20px;
     font-size: 12px;
     letter-spacing: 0.08em;
+  }
+
+  .l-list {
+    display: flex;
+    flex-direction: column;
+    gap: clamp(48px, 6vw, 84px);
   }
 
   .l-row {

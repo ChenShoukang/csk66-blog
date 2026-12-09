@@ -4,6 +4,7 @@ import Hero from '../components/Hero.astro';
 import AlbumArt from '../components/AlbumArt.astro';
 import { SITE } from '../config';
 import { getPosts, formatDate } from '../utils';
+import { BLOK_DOCS } from '../data/blok-docs';
 import { KOK_DOCS } from '../data/kok-docs';
 import { getCollection } from 'astro:content';
 
@@ -21,21 +22,30 @@ const visuals = works.filter((w) => w.id.startsWith('visual/') && w.data.cover);
 const homeVisuals = visuals.slice(0, 8);
 const album = works.find((w) => w.id.startsWith('sound/') && w.data.tracks.length > 0) ?? works.find((w) => w.data.tracks.length > 0);
 const reel = works.find((w) => w.id.startsWith('motion/') && !!w.data.video) ?? works.find((w) => !!w.data.video);
-const docPageCount = KOK_DOCS.reduce((total, section) => total + section.pages.length, 0) + 1;
+const kokDocCount = KOK_DOCS.reduce((total, section) => total + section.pages.length, 0) + 1;
+const blokDocCount = BLOK_DOCS.reduce((total, section) => total + section.pages.length, 0) + 1;
+
+const projectDocs: Record<string, { label: string; href: string; fallbackCover: string }> = {
+  kok: { label: `APP · ${kokDocCount}P DOCS`, href: '/docs/kok/', fallbackCover: '/docs/kok/works-zh.png' },
+  blok: { label: `OBSIDIAN PLUGIN · ${blokDocCount}P DOCS`, href: '/docs/blok/', fallbackCover: '/docs/blok/preview-dark.png' },
+};
 
 const indexRows = [
-  ...projects.slice(0, 3).map((p, i) => ({
-    no: String(i + 1).padStart(2, '0'),
-    sub: p.id === 'kok' ? `APP · ${docPageCount}P DOCS` : `PROJECT · ${p.data.year ?? ''}`,
-    kind: 'PROJECT',
-    title: p.data.title,
-    href: `/projects/${p.id}/`,
-    action: 'OPEN',
-    media: p.data.cover ?? (p.id === 'kok' ? '/docs/kok/works-zh.png' : undefined),
-    video: undefined as string | undefined,
-    extraHref: p.id === 'kok' ? '/docs/kok/' : undefined,
-    extraLabel: p.id === 'kok' ? 'DOCS' : undefined,
-  })),
+  ...projects.slice(0, 3).map((p, i) => {
+    const doc = projectDocs[p.id];
+    return {
+      no: String(i + 1).padStart(2, '0'),
+      sub: doc ? doc.label : `PROJECT · ${p.data.year ?? ''}`,
+      kind: 'PROJECT',
+      title: p.data.title,
+      href: `/projects/${p.id}/`,
+      action: 'OPEN',
+      media: p.data.cover ?? doc?.fallbackCover,
+      video: undefined as string | undefined,
+      extraHref: doc?.href,
+      extraLabel: doc ? 'DOCS' : undefined,
+    };
+  }),
   ...(album
     ? [
         {

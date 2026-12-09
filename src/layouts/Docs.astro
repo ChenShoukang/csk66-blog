@@ -1,9 +1,34 @@
 ---
 import Base from './Base.astro';
 import { KOK_DOCS, KOK_DOC_FLAT } from '../data/kok-docs';
+import { BLOK_DOCS, BLOK_DOC_FLAT } from '../data/blok-docs';
 import type { MarkdownHeading } from 'astro';
 
+type DocBookId = 'kok' | 'blok';
+
+const BOOK_CONFIG = {
+  kok: {
+    brand: 'KOK',
+    label: 'KOK DOCS',
+    homeHref: '/docs/kok/',
+    projectHref: '/projects/kok/',
+    sourceUrl: 'https://github.com/ChenShoukang/kok/tree/main/docs/help',
+    sections: KOK_DOCS,
+    flat: KOK_DOC_FLAT,
+  },
+  blok: {
+    brand: 'BLOK',
+    label: 'BLOK DOCS',
+    homeHref: '/docs/blok/',
+    projectHref: '/projects/blok/',
+    sourceUrl: 'https://github.com/ChenShoukang/obsidian-blok/tree/main/docs/guide',
+    sections: BLOK_DOCS,
+    flat: BLOK_DOC_FLAT,
+  },
+} as const;
+
 interface Props {
+  book?: DocBookId;
   title: string;
   description?: string;
   current?: string;
@@ -11,29 +36,30 @@ interface Props {
   headings?: MarkdownHeading[];
 }
 
-const { title, description, current = Astro.url.pathname, isHome = false, headings = [] } = Astro.props;
+const { book = 'kok', title, description, current = Astro.url.pathname, isHome = false, headings = [] } = Astro.props;
+const cfg = BOOK_CONFIG[book];
 const normalize = (href: string) => (href.endsWith('/') ? href : `${href}/`);
 const active = normalize(current);
-const flat = KOK_DOC_FLAT;
+const flat = cfg.flat;
 const index = flat.findIndex((page) => normalize(page.href) === active);
 const prev = index > 0 ? flat[index - 1] : null;
 const next = index >= 0 && index < flat.length - 1 ? flat[index + 1] : null;
 const toc = headings.filter((h) => h.depth === 2 || h.depth === 3);
-const pageTitle = isHome ? title : `${title} · KOK DOCS`;
-const pageDescription = description ?? 'KOK DOCS';
+const pageTitle = isHome ? title : `${title} · ${cfg.label}`;
+const pageDescription = description ?? cfg.label;
 ---
 
 <Base title={pageTitle} description={pageDescription}>
   <div class:list={['wrap-wide docs-shell', { 'has-toc': toc.length > 0 }]}>
     <aside class="docs-side" aria-label="Docs navigation">
-      <a class:list={['docs-home', { active: isHome }]} href="/docs/kok/" aria-current={isHome ? 'page' : undefined}>
-        <span class="mono">KOK</span>
+      <a class:list={['docs-home', { active: isHome }]} href={cfg.homeHref} aria-current={isHome ? 'page' : undefined}>
+        <span class="mono">{cfg.brand}</span>
         <b>DOCS</b>
       </a>
 
       <nav class="docs-nav">
         {
-          KOK_DOCS.map((section, idx) => {
+          cfg.sections.map((section, idx) => {
             const hasActive = section.pages.some((p) => normalize(p.href) === active);
             return (
               <details class="docs-group" open={hasActive || (isHome && idx === 0)}>
@@ -63,19 +89,19 @@ const pageDescription = description ?? 'KOK DOCS';
         }
       </nav>
 
-      <a class="docs-back mono" href="/projects/kok/">← PROJECT</a>
+      <a class="docs-back mono" href={cfg.projectHref}>← PROJECT</a>
     </aside>
 
     <div class="docs-main">
       <details class="docs-mobile">
         <summary>
           <span class="mono">INDEX</span>
-          <span class="docs-mobile-current">{isHome ? 'KOK DOCS' : title}</span>
+          <span class="docs-mobile-current">{isHome ? cfg.label : title}</span>
         </summary>
         <nav class="docs-mobile-nav" aria-label="Docs navigation">
-          <a href="/docs/kok/" class:list={['docs-link', { active: isHome }]}>KOK DOCS</a>
+          <a href={cfg.homeHref} class:list={['docs-link', { active: isHome }]}>{cfg.label}</a>
           {
-            KOK_DOCS.map((section) => (
+            cfg.sections.map((section) => (
               <div class="mobile-group">
                 <span class="mobile-group-title mono">{section.title}</span>
                 {section.pages.map((page) => {
@@ -95,7 +121,7 @@ const pageDescription = description ?? 'KOK DOCS';
       {
         !isHome && (
           <nav class="docs-crumbs mono" aria-label="Breadcrumb">
-            <a href="/docs/kok/">KOK DOCS</a>
+            <a href={cfg.homeHref}>{cfg.label}</a>
             <span class="sep">/</span>
             <span>{title}</span>
           </nav>
@@ -131,8 +157,8 @@ const pageDescription = description ?? 'KOK DOCS';
       }
 
       <div class="docs-foot mono">
-        <a href="/projects/kok/">← PROJECT</a>
-        <a href="https://github.com/ChenShoukang/kok/tree/main/docs/help" target="_blank" rel="noreferrer">
+        <a href={cfg.projectHref}>← PROJECT</a>
+        <a href={cfg.sourceUrl} target="_blank" rel="noreferrer">
           SOURCE ↗
         </a>
       </div>
