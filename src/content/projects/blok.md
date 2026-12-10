@@ -3,7 +3,7 @@ title: blok
 desc: 融合极简黑白排版与生成式 ASCII 艺术的 Obsidian 一站式个人生活与知识工作台插件。
 tech: ['TypeScript', 'React', 'Obsidian API', 'dnd-kit', 'Motion', 'WebCrypto']
 year: 2026
-link: https://github.com/ChenShoukang/obsidian-blok/releases/tag/2.1.0
+link: https://github.com/ChenShoukang/obsidian-blok/releases/tag/3.0.0
 repo: https://github.com/ChenShoukang/obsidian-blok
 cover: /docs/blok/preview-dark.png
 draft: false
@@ -11,12 +11,13 @@ draft: false
 
 blok 是一个运行在 **Obsidian** 内部的个人生活与知识工作台插件：把日常速记、书影音游记录、文章与 RSS 阅读、FSRS 间隔重复复习、端到端加密密码本和自定义 AI 助手放进同一个极简纯黑白界面，全部数据以标准 Markdown 与密文 JSON 落在本地仓库，随你现有的 iCloud / Obsidian Sync 在电脑与 iPhone 之间同步。
 
-> **完整使用文档：[blok 使用手册](/docs/blok/)** · **当前公开发布：[v2.1.0 Release](https://github.com/ChenShoukang/obsidian-blok/releases/tag/2.1.0)** · **源码仓库：[ChenShoukang/obsidian-blok](https://github.com/ChenShoukang/obsidian-blok)**
+> **完整使用文档：[blok 使用手册](/docs/blok/)** · **当前公开发布：[v3.0.0 Release](https://github.com/ChenShoukang/obsidian-blok/releases/tag/3.0.0)** · **源码仓库：[ChenShoukang/obsidian-blok](https://github.com/ChenShoukang/obsidian-blok)**
 
-## 核心模块（7 合 1 · 二次元黑白 ASCII × Obsidian 深度联动）
+## 核心模块（7 合 1 · 全景黑白 ASCII 美学 × Obsidian 深度联动）
 
-- **01 主页（10 大 Bento 积木 + 二次元盲文/ASCII 实时艺廊 + YoRHa 美学）**：融合 `NieR:Automata YoRHa` 反转黑白侧栏、`WebTUI` / `SRCL` 四角标尺框线（`┌ ┐ └ ┘`）、漫画网点纸背景纹理（`网点` 开关）、侧栏颜文字状态条（`( •̀ ω •́ )✧ 集中モード` / `( ˘ω˘ ) 深夜の書斎`）、半块像素大时钟、52 周字符密度矩阵（`· ░ ▒ ▓ █`）以及底部 TUI 状态栏：
-  - **实时二次元 ASCII 艺廊（`GALLERY`）**：内置 2×4 Unicode 盲文点阵（`U+2800` 8 倍子像素密度）、ASCII 字符与漫画网点（Halftone）三大实时着色器，自带 **终端少女 / 樱夜鸟居 / 雨夜新都 / 零号机甲** 4 套动态场景，支持**上传任意二次元图片实时转换**，并可一键复制纯文本字符画或直接保存至库内 `Blok/字符艺廊/`。
+- **01 主页（全景 ASCII 页头 + 全局流动氛围场 + 10 大积木）**：参考 `ertdfgcvb/play.core`、`anime-colorscripts`、`WebTUI` 与 `btop`，彻底去除拼贴感，将二次元 ASCII 艺术融入整套黑白界面的骨架与留白：
+  - **全景彩色 ASCII / 盲文页头**：全宽画幅将明朝体大时钟、无边框速记输入行与实时 Sobel 边缘增强的 2×4 Unicode 盲文 / ASCII 字符 / 网点二次元少女画面融为一体；内置 **银月少女 / 星眸特写 / 雨夜少女 / 幻梦棱镜** 4 套画面与 **星彩 / 月蓝 / 樱粉 / 黑白** 四种克制字符色调，支持切换 **盆景 / 像素宠物 / 3D 光环**，也支持在全屏艺廊上传任意二次元图片实时转为真彩 ASCII/盲文字符画并保存至 `Blok/字符艺廊/`。
+  - **全局流动 ASCII 氛围场（`氛围场` 开关）**：极轻柔的鼠标响应等宽字符波纹铺底于半透明黑白卡片之后，让整个工作台像一整幅呼吸的字符画卷。
   - **库内文档（`VAULT`）**：直连当前 Obsidian 库，实时显示最近修改与置顶 `.md` 文档，支持文件名筛选、1 键在原生编辑器打开及原地新建笔记。
   - **待办与库任务（`TASKS`）**：在「快捷待办」与「全库 `- [ ]` 任务」间切换，直接勾选即可把 `- [x]` 写回对应 `.md` 原文件。
   - **习惯打卡（`HABITS`）**：7 日黑白 ASCII 打卡矩阵（`[×]` / `[·]`）、连续天数统计与完成度进度条，打卡实时点亮 52 周热力图。
