@@ -3,7 +3,7 @@ title: blok
 desc: 融合极简黑白排版与生成式 ASCII 艺术的 Obsidian 一站式个人生活与知识工作台插件。
 tech: ['TypeScript', 'React', 'Obsidian API', 'dnd-kit', 'Motion', 'WebCrypto']
 year: 2026
-link: https://github.com/ChenShoukang/obsidian-blok/releases/tag/3.0.0
+link: https://github.com/ChenShoukang/obsidian-blok/releases/tag/3.2.1
 repo: https://github.com/ChenShoukang/obsidian-blok
 cover: /docs/blok/preview-dark.png
 draft: false
@@ -11,12 +11,19 @@ draft: false
 
 blok 是一个运行在 **Obsidian** 内部的个人生活与知识工作台插件：把日常速记、书影音游记录、文章与 RSS 阅读、FSRS 间隔重复复习、端到端加密密码本和自定义 AI 助手放进同一个极简纯黑白界面，全部数据以标准 Markdown 与密文 JSON 落在本地仓库，随你现有的 iCloud / Obsidian Sync 在电脑与 iPhone 之间同步。
 
-> **完整使用文档：[blok 使用手册](/docs/blok/)** · **当前公开发布：[v3.0.0 Release](https://github.com/ChenShoukang/obsidian-blok/releases/tag/3.0.0)** · **源码仓库：[ChenShoukang/obsidian-blok](https://github.com/ChenShoukang/obsidian-blok)**
+> **完整使用文档：[blok 使用手册](/docs/blok/)** · **当前公开发布：[v3.2.1 Release](https://github.com/ChenShoukang/obsidian-blok/releases/tag/3.2.1)** · **源码仓库：[ChenShoukang/obsidian-blok](https://github.com/ChenShoukang/obsidian-blok)**
+
+## 最新演进（v3.0 – v3.2.1）
+
+- **v3.2.1 · 暖墨炭黑深色版**：深色主题升级为暖墨炭黑（Warm Sumi-Charcoal）基调，加入零 CPU 开销的哑光微颗粒纹理、真实投影层次与机械键帽激活态，与浅色典藏纸面形成克制对偶。
+- **v3.2.0 · 材质层次与低频动效**：引入机械黑曜石深色质感与典藏纸张立体层次（Archival Paper Elevation），将全局动效收敛为沉稳低频节律。
+- **v3.1.0 · 真彩字符渲染引擎与编辑线排版**：重制字符画管线，支持 **Atkinson 误差扩散 2×4 Unicode 盲文真彩点阵**、**Chafa 1×2 半块（`▀`）双 RGB 色块** 与 **几何宽高比精确校正 ASCII**（彻底消除人像拉伸），配合极细编辑线（Editorial Hairline）界面。
+- **v3.0.0 · 全景页头与全局 ASCII 氛围场**：融合明朝体大时钟、无边框速记与全景二次元字符画页头，底层叠加鼠标响应的轻柔流动 ASCII 氛围场。
 
 ## 核心模块（7 合 1 · 全景黑白 ASCII 美学 × Obsidian 深度联动）
 
 - **01 主页（全景 ASCII 页头 + 全局流动氛围场 + 10 大积木）**：参考 `ertdfgcvb/play.core`、`anime-colorscripts`、`WebTUI` 与 `btop`，彻底去除拼贴感，将二次元 ASCII 艺术融入整套黑白界面的骨架与留白：
-  - **全景彩色 ASCII / 盲文页头**：全宽画幅将明朝体大时钟、无边框速记输入行与实时 Sobel 边缘增强的 2×4 Unicode 盲文 / ASCII 字符 / 网点二次元少女画面融为一体；内置 **银月少女 / 星眸特写 / 雨夜少女 / 幻梦棱镜** 4 套画面与 **星彩 / 月蓝 / 樱粉 / 黑白** 四种克制字符色调，支持切换 **盆景 / 像素宠物 / 3D 光环**，也支持在全屏艺廊上传任意二次元图片实时转为真彩 ASCII/盲文字符画并保存至 `Blok/字符艺廊/`。
+  - **全景真彩 ASCII / 盲文 / 色块页头**：全宽画幅将明朝体大时钟、无边框速记输入行与几何宽高比精确校正的 2×4 Atkinson 盲文 / ASCII 字符 / Chafa 1×2 半块色块二次元少女画面融为一体；内置 **银月少女 / 星眸特写 / 雨夜少女 / 幻梦棱镜** 4 套画面与多种克制字符色调，支持切换 **盆景 / 像素宠物 / 3D 光环**，也支持在全屏艺廊上传任意二次元图片实时转为真彩字符画并保存至 `Blok/字符艺廊/`。
   - **全局流动 ASCII 氛围场（`氛围场` 开关）**：极轻柔的鼠标响应等宽字符波纹铺底于半透明黑白卡片之后，让整个工作台像一整幅呼吸的字符画卷。
   - **库内文档（`VAULT`）**：直连当前 Obsidian 库，实时显示最近修改与置顶 `.md` 文档，支持文件名筛选、1 键在原生编辑器打开及原地新建笔记。
   - **待办与库任务（`TASKS`）**：在「快捷待办」与「全库 `- [ ]` 任务」间切换，直接勾选即可把 `- [x]` 写回对应 `.md` 原文件。

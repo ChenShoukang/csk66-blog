@@ -4,9 +4,25 @@ description: "这一页说明当前 kok 的版本状态、如何查看版本，�
 ---
 这一页说明当前 kok 的版本状态、如何查看版本，以及怎样把已有数据带到新版本。
 
-## v0.16.3 开发候选（未发布）
+## v0.18.0 Preview
 
-当前暂停发行，先完成 [v0.16 整体收尾](https://github.com/ChenShoukang/kok/blob/main/docs/archive/V016_COMPLETION_CHECKLIST.md)。最近公开版为 v0.16.2。
+- **同一任务联合修订 DOCX 与 XLSX**：先只读检查项目受影响的成果并给出依据，再在同一个任务里分别预览、逐项确认和独立撤销文档正文与表格单元格修改；两份同时待确认时可点「只调整这份」保留另一份，重启后可续做，外部改表或改来源时旧预览自动失效。
+- **Agent 常驻「个人档案」**：在 Agent 顶栏和菜单集中配置「协作风格」「个人画像」与「默认交付约定」，提供 4 套实用预设、快捷风格规则、生效提示预览与安全清空，加密保存在本机并跨会话生效。
+- **单一运行时与零拷贝沙箱轻量化**：复用 Electron 作为唯一 Node 运行时并移除 `SharpToken.dll` / `NCrontab.dll` 等冗余依赖，改由常驻 TypeScript 守护进程懒加载共享分词器；AppContainer 沙箱改为原地执行（0 字节临时大文件占用），并通过无网络隔离与强制终止无残留验证。
+
+[GitHub 发布页与下载](https://github.com/ChenShoukang/kok/releases/tag/v0.18.0) · [发布说明](https://github.com/ChenShoukang/kok/blob/main/docs/RELEASE_NOTES.md) · [本版验证记录](https://github.com/ChenShoukang/kok/blob/main/docs/CANDIDATE_0.18.0_2026-12-17.md)
+
+## v0.17.0 Preview
+
+- Electron 成为 ZIP 的桌面入口。Agent 首页可以查看最近项目、源表和交付，继续下一期周报。
+- 借助表格绑定更新 Word 和 PowerPoint 成果，查看差异，保留上期文件并整批撤销。现有模板可以在正文或幻灯片中标出要填的单元格。
+- 海报工程可以只改一个尺寸，视频字幕工程可以只处理受影响的片段。
+
+[GitHub 发布页与下载](https://github.com/ChenShoukang/kok/releases/tag/v0.17.0) · [发布说明](https://github.com/ChenShoukang/kok/blob/main/docs/RELEASE_NOTES.md)
+
+## v0.16.3 开发候选（历史）
+
+这一候选的工作沿用到后续版本。[v0.16 整体收尾](https://github.com/ChenShoukang/kok/blob/main/docs/archive/V016_COMPLETION_CHECKLIST.md)
 
 - 复杂文件表达、长度和自定义章节可补入当前要求；中途修改保留未提及要求，暂停恢复沿用已保存的版本。
 - 默认新任务通过原生工具保存成品，框架临时文件不能代替实际交付。
@@ -83,7 +99,7 @@ description: "这一页说明当前 kok 的版本状态、如何查看版本，�
 
 ## 查看版本
 
-打开 **设置 → 资料库 → 关于 kok**，可以看到 kok 版本、WebView2 版本和资料库位置。反馈问题时请附上这些信息。
+打开 **设置 → 资料库 → 关于 kok**，可以看到 kok 版本、界面内核和资料库位置。反馈问题时可附上版本和内核。
 
 ## 更新方式
 
@@ -97,13 +113,14 @@ description: "这一页说明当前 kok 的版本状态、如何查看版本，�
 
 ## 更新记录与验证
 
-版本变化和本版验收范围分别见[版本记录](https://github.com/ChenShoukang/kok/blob/main/CHANGELOG.md)与[v0.15.0 验证记录](https://github.com/ChenShoukang/kok/blob/main/docs/VALIDATION_0.15.0.md)。
+版本变化和本版验收范围分别见[版本记录](https://github.com/ChenShoukang/kok/blob/main/CHANGELOG.md)与[v0.18.0 验证记录](https://github.com/ChenShoukang/kok/blob/main/docs/CANDIDATE_0.18.0_2026-12-17.md)。
 
 ---
 
 **相关**
 
-- [v0.14.0 验证记录](https://github.com/ChenShoukang/kok/blob/main/docs/VALIDATION_0.14.0.md)
+- [v0.18.0 验证记录](https://github.com/ChenShoukang/kok/blob/main/docs/CANDIDATE_0.18.0_2026-12-17.md)
+- [v0.18.0 开发计划](https://github.com/ChenShoukang/kok/blob/main/docs/PLAN_0.18.0.md)
 - [版本记录](https://github.com/ChenShoukang/kok/blob/main/CHANGELOG.md)
 - [安装 kok](/docs/kok/getting-started/install/)
 - [帮助与支持](/docs/kok/help-and-support/)

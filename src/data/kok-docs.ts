@@ -59,7 +59,7 @@ export const KOK_DOCS: KokDocSection[] = [
         "href": "/docs/kok/agent/results-history/"
       },
       {
-        "label": "长期记忆与计划任务",
+        "label": "个人档案、长期记忆与计划任务",
         "href": "/docs/kok/agent/memory-schedules/"
       },
       {
@@ -285,7 +285,7 @@ export const KOK_DOC_FLAT: KokDocLink[] = [
     "href": "/docs/kok/agent/results-history/"
   },
   {
-    "label": "长期记忆与计划任务",
+    "label": "个人档案、长期记忆与计划任务",
     "href": "/docs/kok/agent/memory-schedules/"
   },
   {

@@ -8,7 +8,7 @@ description: "遇到问题时，先按下面的顺序自查；如果仍然无法
 
 1. 确认当前是**纯净模式**还是**智能模式**，以及相关模块是否启用：**设置 → 功能**、**设置 → 资料库**。
 2. 确认文件格式是否在支持范围内：见[支持的格式](/docs/kok/reference/formats/)。
-3. 在**设置 → 资料库 → 关于 kok** 查看版本、WebView2 版本和资料库位置，并复制到反馈里。
+3. 在**设置 → 资料库 → 关于 kok** 查看版本、Electron 内核版本和资料库位置，并复制到反馈里。
 4. 查看[常见问题](/docs/kok/reference/faq/)和[能力边界](/docs/kok/reference/boundaries/)，很多限制是设计边界而不是故障。
 5. 查看[版本与更新](/docs/kok/reference/versions/)确认是否为已知问题。
 
@@ -34,7 +34,7 @@ description: "遇到问题时，先按下面的顺序自查；如果仍然无法
 | 模式、私密文件夹与数据边界 | [模式与隐私](https://github.com/ChenShoukang/kok/blob/main/docs/MODES.md) |
 | AI 服务配置与兼容性 | [AI 服务配置](https://github.com/ChenShoukang/kok/blob/main/docs/AI_PROVIDERS.md) |
 | Agent 能力边界与审核 | [Agent 能力](https://github.com/ChenShoukang/kok/blob/main/docs/AGENT_0.9.3.md) · [审核交互](https://github.com/ChenShoukang/kok/blob/main/docs/AGENT_INTERACTIONS.md) |
-| 本版验证记录 | [v0.15.0 验证](https://github.com/ChenShoukang/kok/blob/main/docs/VALIDATION_0.15.0.md) |
+| 本版验证记录 | [v0.18.0 验证](https://github.com/ChenShoukang/kok/blob/main/docs/CANDIDATE_0.18.0_2026-12-17.md) · [发布说明](https://github.com/ChenShoukang/kok/blob/main/docs/RELEASE_NOTES.md) |
 | 版本变化 | [更新记录](https://github.com/ChenShoukang/kok/blob/main/CHANGELOG.md) |
 
 ## 许可与致谢

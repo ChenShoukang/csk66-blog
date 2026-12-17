@@ -6,7 +6,7 @@ blok 是一款运行在 **Obsidian** 内的极简黑白个人生活与知识工�
 
 [安装与同步](/docs/blok/getting-started/install/) · [快速上手](/docs/blok/getting-started/quick-start/) · [主页积木](/docs/blok/modules/home/) · [快捷键](/docs/blok/reference/shortcuts/) · [常见问题](/docs/blok/reference/faq/)
 
-本手册适用于 **v3.0.0**（全景电影感黑白 ASCII 页头、全局流动 ASCII 氛围场与深度 Obsidian 库联动，默认空状态启动，支持桌面端与 iPhone / iPad / Android 移动端）。安装包与源码见 [GitHub Releases](https://github.com/ChenShoukang/obsidian-blok/releases)。
+本手册适用于 **v3.2.1**（暖墨炭黑与典藏纸张双主题、全景真彩 Atkinson 盲文 / Chafa 半块色块 / ASCII 页头、全局流动 ASCII 氛围场与深度 Obsidian 库联动，默认空状态启动，支持桌面端与 iPhone / iPad / Android 移动端）。安装包与源码见 [GitHub Releases](https://github.com/ChenShoukang/obsidian-blok/releases)。
 
 ## 快速上手路线
 

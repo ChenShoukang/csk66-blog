@@ -26,7 +26,7 @@ const kokDocCount = KOK_DOCS.reduce((total, section) => total + section.pages.le
 const blokDocCount = BLOK_DOCS.reduce((total, section) => total + section.pages.length, 0) + 1;
 
 const projectDocs: Record<string, { label: string; href: string; fallbackCover: string }> = {
-  kok: { label: `APP · ${kokDocCount}P DOCS`, href: '/docs/kok/', fallbackCover: '/docs/kok/works-zh.png' },
+  kok: { label: `APP · ${kokDocCount}P DOCS`, href: '/docs/kok/', fallbackCover: '/docs/kok/v018-agent-zh.png' },
   blok: { label: `OBSIDIAN PLUGIN · ${blokDocCount}P DOCS`, href: '/docs/blok/', fallbackCover: '/docs/blok/preview-dark.png' },
 };
 
